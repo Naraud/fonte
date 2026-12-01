@@ -1,6 +1,7 @@
 /* FONTE : marche hors connexion. Réponse depuis le cache, mise à jour en arrière-plan. */
-const C = 'fonte-v4';
-const CORE = ['./', './index.html', './anim.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-32.png'];
+const P = 'fonte-v';
+const C = P + '6';
+const CORE = ["./", "./index.html", "./anim.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-32.png"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -8,7 +9,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith(P) && k !== C).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

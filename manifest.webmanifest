@@ -1,7 +1,6 @@
 {
   "name": "FONTE",
   "short_name": "FONTE",
-  "description": "Carnet de muscu : séances, programme, sèche, cardio, trophées et progrès.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -9,6 +8,7 @@
   "orientation": "portrait",
   "background_color": "#191b20",
   "theme_color": "#191b20",
+  "description": "Carnet de muscu : séances, programme, sèche, cardio, trophées et progrès.",
   "icons": [
     {
       "src": "icons/icon-192.png",

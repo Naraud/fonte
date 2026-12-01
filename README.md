@@ -2,18 +2,27 @@
 
 Carnet de muscu pour la salle, en français : séances, programme, sèche, cardio, trophées et progrès.
 
-**Ouvrir l'appli : https://naraud.github.io/fonte/**
+Il y a une version pour chaque téléphone. C'est la même appli, seule l'aide à l'installation change.
 
-## L'installer sur iPhone
+| Téléphone | Lien |
+|---|---|
+| **iPhone** | **https://naraud.github.io/fonte/** |
+| **Android** | **https://naraud.github.io/fonte/android/** |
 
-1. Ouvre le lien ci-dessus dans **Safari**.
+## Sur iPhone
+
+1. Ouvre **https://naraud.github.io/fonte/** dans **Safari**.
 2. Touche le bouton avec les 3 traits à gauche de l'adresse (ou le bouton Partager), puis **Partager**.
 3. Choisis **Sur l'écran d'accueil**, laisse **Ouvrir comme app web** activé, puis **Ajouter**.
-4. Ouvre FONTE depuis l'icône : elle s'affiche en plein écran et marche même sans réseau à la salle.
+4. Ouvre FONTE depuis l'icône. Sur iPhone, l'icône et Safari ne partagent pas les mêmes données : utilise toujours l'icône.
 
-Sur Android : ouvre le lien dans Chrome, menu ⋮, puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**). Le bouton retour du téléphone ferme la fiche ouverte, puis revient à la séance.
+## Sur Android
 
-Utilise toujours l'appli depuis l'icône. Sur iPhone, l'icône et Safari ne partagent pas les mêmes données.
+1. Ouvre **https://naraud.github.io/fonte/android/** dans **Chrome**.
+2. Touche **Installer l'appli** dans le cadre en haut de la séance, ou le menu **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**).
+3. Ouvre FONTE depuis l'icône. Le bouton retour du téléphone ferme la fiche ouverte, puis revient à la séance.
+
+Dans les deux cas, l'appli s'ouvre en plein écran et marche même sans réseau à la salle.
 
 ## Ce qu'il y a dedans
 

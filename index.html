@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="FONTE : carnet de muscu pour la salle. Séances, programme, sèche, cardio, trophées et progrès.">
+<meta name="description" content="FONTE pour iPhone : carnet de muscu pour la salle. Séances, programme, sèche, cardio, trophées et progrès.">
 <meta name="theme-color" content="#191b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,6 +94,14 @@ textarea{display:block;width:100%;margin-top:10px;border:1.5px solid var(--line)
 .btn.w{background:#fff;color:#16181d}
 .btn.g{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
 .btn.p{background:var(--blue);color:#fff}
+.inst{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--blue) 9%,var(--bg));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue) 35%,transparent)}
+.insth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.instb{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--blue);color:#fff;font:700 14px Barlow,sans-serif}
+.inst p{margin:6px 0;font-size:15px}
+.inst ol{margin:8px 0 0;padding-left:22px;font-size:15px}.inst li{margin:3px 0}
+.inst .btn{margin:8px 0 2px}
+.instw{padding:8px 10px;border-radius:10px;background:var(--bg)}
+.inst a{color:var(--blue);font-weight:600}
 .warm{background:var(--pan);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15px}
 .ex{border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
 .exh{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:2px 12px;align-items:center}
@@ -628,7 +636,7 @@ const FCAT=[['freq','Fréquents'],['prot','Viandes, poissons'],['lait','Laitiers
 const MEAS=[['taille','Tour de taille'],['poitrine','Poitrine'],['bras','Bras'],['cuisse','Cuisse']];
 const PLATES=[25,20,15,10,5,2.5,1.25],PLC={25:'#e0362c',20:'#2f5ff0',15:'#f0b400',10:'#1fa35a',5:'#eef0f3',2.5:'#3a3f48',1.25:'#9aa1ab'};
 const WATER=8;
-const SA=true;/* true dans la version GitHub : pas de coach ni de défi, sauvegarde sur le téléphone */
+const SA=true,PF='ios';/* PF : 'ios' ou 'android' dans les versions GitHub *//* true dans la version GitHub : pas de coach ni de défi, sauvegarde sur le téléphone */
 const SYNC={local:'Enregistré sur cet appareil uniquement.',wait:'Connexion à ton compte…',slow:'Compte injoignable pour l’instant : tes séances restent sur cet appareil.',ok:'Enregistré sur ton compte Claude : tes séances te suivent sur tous tes appareils.'};
 
 const K=e=>EX[e][3];
@@ -813,7 +821,19 @@ function warmTxt(it,p,sg,L){if(!S.p.set.wu||it.r!=='m'||K(it.e)!=='w')return '';
  if(!W||W<15)return '<b>Échauffement :</b> 2 séries légères (10 puis 5 reps) avant tes séries.';
  const st=stepOf(it.e),r=x=>Math.max(st,Math.round(x/st)*st),pc=S.p.goal==='force'?[[.5,10],[.7,5],[.85,2]]:[[.5,10],[.7,5]],seen=new Set();
  return '<b>Échauffement :</b> '+pc.map(([q,n])=>[r(W*q),n]).filter(([kg])=>kg<W&&!seen.has(kg)&&seen.add(kg)).map(([kg,n])=>fmt(kg)+' kg × '+n).join(', ')}
-function rSeance(){const D=cur();$('#v-seance').innerHTML=`${dlOn()?`<div class="coc"><b>Semaine légère jusqu’au ${longD(S.p.dl.until)}</b><p>Une série de moins et des charges autour de 60 % (déjà proposées dans les cases). Garde une technique parfaite.</p><button class="lnk" data-a="dloff">Arrêter</button></div>`:''}${S.p.set.warm?`<p class="warm"><b>Échauffement :</b> 5 min de vélo ou de rameur, puis 1 ou 2 séries légères sur le premier exercice. Touche l’animation d’un exercice pour voir comment le faire.</p>`:''}${D.items.map((it,i)=>card(it,i,D.goal)).join('')}<button class="lnk wide" data-a="addex">+ Ajouter un exercice</button>${cardioCard()}`;fx($('#v-seance'))}
+/* carte d’installation (versions GitHub) : comment mettre FONTE sur l’écran d’accueil */
+let BIP=null;
+if(SA&&PF){addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(tab==='seance')rSeance()});addEventListener('appinstalled',()=>{BIP=null;if(tab==='seance')rSeance()})}
+function installCard(){if(!SA||!PF)return '';let inst=false,hid=false;try{inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}if(inst)return '';
+ try{hid=localStorage.getItem('fonte-inst-'+PF)==='0'}catch(e){}if(hid)return '';
+ const ua=navigator.userAgent,isA=/Android/i.test(ua),isI=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  other=PF==='ios'&&isA?['un Android','android/','Android']:PF==='android'&&isI?['un iPhone','../','iPhone']:null;
+ return `<section class="inst" aria-label="Installer FONTE"><div class="insth"><span class="instb">${PF==='ios'?'Version iPhone':'Version Android'}</span><button class="ib" data-a="instx" aria-label="Masquer ce message">✕</button></div>
+${other?`<p class="instw">Tu as ${other[0]} : ouvre plutôt <a href="${other[1]}">la version ${other[2]}</a>.</p>`:''}
+<p><b>Installe FONTE sur ton écran d’accueil</b> : elle s’ouvre en plein écran, comme une vraie appli, et marche même sans réseau à la salle.</p>
+${PF==='ios'?`<ol><li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche les <b>3 traits</b> à gauche de l’adresse (ou le bouton Partager), puis <b>Partager</b>.</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre ensuite FONTE depuis l’icône.</li></ol>`
+:`${BIP?'<button class="btn p" data-a="instgo">Installer l’appli</button><p class="mut">Ou bien, à la main :</p>':''}<ol><li>Ouvre cette page dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).</li></ol>`}</section>`}
+function rSeance(){const D=cur();$('#v-seance').innerHTML=`${installCard()}${dlOn()?`<div class="coc"><b>Semaine légère jusqu’au ${longD(S.p.dl.until)}</b><p>Une série de moins et des charges autour de 60 % (déjà proposées dans les cases). Garde une technique parfaite.</p><button class="lnk" data-a="dloff">Arrêter</button></div>`:''}${S.p.set.warm?`<p class="warm"><b>Échauffement :</b> 5 min de vélo ou de rameur, puis 1 ou 2 séries légères sur le premier exercice. Touche l’animation d’un exercice pour voir comment le faire.</p>`:''}${D.items.map((it,i)=>card(it,i,D.goal)).join('')}<button class="lnk wide" data-a="addex">+ Ajouter un exercice</button>${cardioCard()}`;fx($('#v-seance'))}
 const fx=el=>{if(window.FIG&&el)window.FIG.scan(el)};
 const thumb=(id,anim)=>`<svg data-ex="${id}" data-anim="${anim}" aria-hidden="true"></svg>`;
 function rCard(i){const a=document.querySelector(`#v-seance .ex[data-i="${i}"]`),D=cur();if(!a||!D.items[i])return rSeance();a.outerHTML=card(D.items[i],i,D.goal);fx(document.querySelector(`#v-seance .ex[data-i="${i}"]`))}
@@ -1457,6 +1477,8 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'dloff':{const old=S.p.dl,e=new Date();e.setDate(e.getDate()-1);S.p.dl={last:old.last,until:dk(e)};saveP();PV=null;rView();toast('Semaine légère arrêtée',()=>{S.p.dl=old;saveP();PV=null;rView()});break}
  case 'back':go(prevTab==='set'||prevTab==='coach'?'seance':prevTab);break;
  case 'setb':{const k=b.dataset.k,st=S.p.set;if(k==='chal'){setChal(!st.chal);break}st[k]=!st[k];b.setAttribute('aria-checked',String(st[k]));saveP();break}
+ case 'instx':try{localStorage.setItem('fonte-inst-'+PF,'0')}catch(x){}rSeance();break;
+ case 'instgo':if(BIP){const pr=BIP;BIP=null;pr.prompt();(pr.userChoice||Promise.resolve()).finally(()=>{if(tab==='seance')rSeance()})}break;
  case 'srest':S.p.set.rest=+b.dataset.v;saveP();PV=null;rView();break;
  case 'sth':S.p.set.th=b.dataset.v;saveP();applyTheme();rView();break;
  case 'sacc':S.p.set.acc=b.dataset.v;saveP();applyTheme();rView();break;
