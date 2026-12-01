@@ -1,10 +1,12 @@
-/* FONTE : marche hors connexion. Réponse depuis le cache, mise à jour en arrière-plan. */
+/* FONTE : marche hors connexion.
+   Page : réseau d’abord (3 s max), sinon la copie gardée. Fichiers : copie gardée, mise à jour en arrière-plan.
+   Polices Google : copie gardée si elle existe, jamais bloquantes. */
 const P = 'fonte-v';
-const C = P + '10';
+const C = P + '12';
 const CORE = ["./", "./index.html", "./anim.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-32.png"];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -13,18 +15,32 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+const keep = (c, r, res) => { if (res && res.ok && !res.redirected) c.put(r, res.clone()).catch(() => {}); return res; };
+const late = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(() => ok(null), ms))]);
+
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   const same = u.origin === location.origin;
+  if (r.mode === 'navigate') {
+    if (!same) return;
+    e.respondWith(caches.open(C).then(async c => {
+      const net = fetch(r).then(res => keep(c, r, res));
+      const res = await late(net.catch(() => null), 3000);
+      if (res) return res;
+      return (await c.match(r, { ignoreSearch: true })) || (await c.match('./index.html')) || (await c.match('./')) || net;
+    }));
+    return;
+  }
   if (!same && !/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return;
   e.respondWith(caches.open(C).then(async c => {
     const hit = await c.match(r, { ignoreSearch: same });
     const net = fetch(r).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone());
+      if (res && (res.ok || (!same && res.type === 'opaque'))) c.put(r, res.clone()).catch(() => {});
       return res;
-    }).catch(() => hit || (r.mode === 'navigate' ? c.match('./index.html') : undefined));
-    return hit || net;
+    });
+    if (hit) { net.catch(() => {}); return hit; }
+    return net.catch(() => Response.error());
   }));
 });
