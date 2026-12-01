@@ -26,6 +26,7 @@ Dans les deux cas, l'appli s'ouvre en plein écran et marche même sans réseau 
 
 ## Ce qu'il y a dedans
 
+- **Stats** : un rang par muscle (Fer, Bronze, Argent, Or, Platine, Diamant, Champion), la carte du corps colorée par rang et l'évolution de chaque muscle
 - Schéma du corps (devant et derrière) avec les muscles travaillés par chaque exercice
 - Séance du jour avec animations de chaque exercice, chrono de repos, échauffement, supersets, calcul des disques et notes de réglage des machines
 - Programme modifiable (split du lundi au jeudi ou 2 à 6 séances par semaine)
