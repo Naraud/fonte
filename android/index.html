@@ -591,6 +591,7 @@ dips_ass:['Dips assistés','pec','Machine assistée','a','Buste penché en avant
 dips_lest:['Dips lestés','pec','Barres parallèles + ceinture de lest','w','Note le poids ajouté à la ceinture. Buste penché en avant, coudes à 90° en bas.'],
 tirage:['Tirage vertical','dos','Poulie haute','w','Tire vers le haut de la poitrine, coudes vers les hanches, sans balancer.'],
 tract_ass:['Tractions assistées','dos','Machine assistée','a','Bras tendus en bas, menton au-dessus des poignées. Moins de contrepoids = plus dur.'],
+row_mach:['Rowing assis machine','dos','Machine Seated Row (coussin de poitrine)','w','Poitrine collée au coussin, tire les coudes en arrière et serre les omoplates.'],
 row_poulie:['Tirage horizontal','dos','Poulie basse','w','Dos droit, tire vers le nombril et serre les omoplates.'],
 row_halt:['Rowing haltère un bras','dos','Haltère + banc','w','Genou et main sur le banc, tire le coude vers la hanche. Reps par bras.'],
 pullover:['Pull-over poulie haute','dos','Poulie haute','w','Bras presque tendus, ramène la barre jusqu’aux cuisses.'],
@@ -632,7 +633,7 @@ stepper:['Stepper (escalier)','car','Stair climber','c','Ne t’appuie pas sur l
 const MUS={pec:['Pecs','#e0362c'],dos:['Dos','#2f5ff0'],epa:['Épaules','#f0b400'],bra:['Bras','#1fa35a'],jam:['Jambes','#8a5cf0'],abs:['Abdos','#9aa1ab'],car:['Cardio','#ee5d97']};
 const T={
 lun:['Lundi · pecs et triceps',[['dc_smith','m'],['di_halt','m'],['pec_deck','a'],['dips_ass','a'],['barre_front','a'],['tri_poulie','a']],0],
-mar:['Mardi · dos et épaules',[['tirage','m'],['row_halt','m'],['dm_halt','m'],['row_poulie','a'],['elev_lat','a'],['oiseau','a'],['face_pull','a']],1],
+mar:['Mardi · dos et épaules',[['tirage','m'],['row_halt','m'],['dm_halt','m'],['row_poulie','a'],['row_mach','a'],['elev_lat','a'],['oiseau','a'],['face_pull','a']],1],
 mer:['Mercredi · jambes et biceps',[['squat_smith','m'],['presse','m'],['sdt_roum','a'],['leg_curl','a'],['leg_ext','a'],['mollets','a'],['curl_halt','a'],['curl_mart','a']],2],
 jeu:['Jeudi · pecs et triceps',[['dc_halt','m'],['chest_press','m'],['cable_fly','a'],['tri_over','a'],['tri_poulie','a']],3],
 fbA:['Full body A',[['squat_smith','m'],['dc_halt','m'],['tirage','m'],['elev_lat','a'],['leg_curl','a'],['curl_halt','a'],['gainage','c']]],
@@ -715,6 +716,9 @@ function normP(p){if(!p||typeof p!=='object')p={};const o={v:2,goal:GOALS[p.goal
  /* ancien programme par défaut jamais modifié : on passe au split lundi → jeudi */
  if(p.v!==2&&o.days===3&&JSON.stringify(pr)===JSON.stringify(build(3,o.lvl))){o.days='perso';o.prog=build('perso',o.lvl)}
  else o.prog=pr.length?pr:build(o.days,o.lvl);
+ /* nouveautés ajoutées une seule fois au programme existant */
+ o.mig=(Array.isArray(p.mig)?p.mig:[]).filter(x=>typeof x==='string').slice(0,40);
+ if(!o.mig.includes('rowm')){o.mig.push('rowm');const d=o.prog.find(x=>x.wd===1);if(d&&!d.it.some(i=>i.e==='row_mach')&&d.it.some(i=>EX[i.e][1]==='dos')){let at=-1;d.it.forEach((i,j)=>{if(EX[i.e][1]==='dos')at=j});d.it.splice(at+1,0,{e:'row_mach',r:'a'});Object.defineProperty(o,'_new',{value:['row_mach',d.n],enumerable:false,configurable:true})}}
  const c=p.cut&&typeof p.cut==='object'?p.cut:{},dd=/^\d{4}-\d\d-\d\d$/;
  o.cut={on:!!c.on,sex:c.sex==='f'?'f':'h',age:inR(c.age,18,99),h:inR(c.h,130,230),act:ACT[c.act]?c.act:'mod',rate:RATES.some(r=>r[0]===+c.rate)?+c.rate:.75,goal:inR(c.goal,35,250),meals:(Array.isArray(c.meals)?c.meals:[]).filter(m=>m&&m.n).map(m=>({n:String(m.n).slice(0,40),k:Math.max(0,Math.round(+m.k||0)),p:Math.max(0,Math.round(+m.p||0))})).slice(0,20),adj:Math.max(-600,Math.min(600,Math.round(+c.adj||0))),fin:c.fin!==false,
   start:c.start&&dd.test(c.start.d)&&num(c.start.kg)?{d:c.start.d,kg:num(c.start.kg)}:null,
@@ -766,6 +770,7 @@ async function connect(){const C=window.claude;if(!C||typeof C.use!=='function')
  try{const base='data/users/'+id,p=db.doc(base+'/profile'),r={p,c:p.collection('sessions'),d:db.doc(base+'/draft')};
   const [ps,cs,ds]=await Promise.all([r.p.get(),r.c.get(),r.d.get()]);clearTimeout(tm);r.db=db;r.uid=id;R=r;
   if(ps.exists){const raw=clone(ps.data());S.p=normP(raw);if(raw.v!==2)saveP()}else saveP();
+  setTimeout(migNote,0);
   const remote=cs.docs.map(x=>normS(clone(x.data()))).filter(Boolean),ids=new Set(remote.map(x=>x.id));
   const up=S.ss.filter(x=>!ids.has(x.id)&&x.lo);S.ss=remote.concat(up).sort(byDate);up.forEach(saveS);
   const dd=ds.exists?ds.data():null;
@@ -978,7 +983,7 @@ function caDel(id){const j=S.p.cardio.findIndex(x=>x.id===id);if(j<0)return;cons
 const SM={pec:['Pectoraux',['pec']],dos:['Dos',['dos','lomb']],epa:['Épaules',['epa','epaA']],bic:['Biceps',['bic']],tri:['Triceps',['tri']],quad:['Quadriceps',['quad']],fess:['Fessiers & ischios',['fess','isch','abd']],abs:['Abdos',['abs']],mol:['Mollets',['mol']]};
 const ZSM={};Object.entries(SM).forEach(([k,v])=>v[1].forEach(z=>{ZSM[z]=k}));
 /* charge visée (1RM estimé ÷ poids de corps) pour un niveau « Or » ; haltères : par haltère ; planche : secondes ; relevés : reps */
-const REF={dc_smith:1,dc_halt:.45,di_halt:.4,chest_press:1.1,pec_deck:1,cable_fly:.35,dips_ass:1.5,dips_lest:1.5,tirage:1,tract_ass:1.3,row_poulie:1,row_halt:.55,pullover:.55,face_pull:.45,dm_halt:.35,sh_press:.8,elev_lat:.21,elev_lat_p:.12,oiseau:.55,curl_halt:.26,curl_mart:.27,curl_poulie:.5,curl_pupitre:.5,tri_poulie:.55,barre_front:.5,tri_over:.4,tri_over_p:.5,squat_smith:1.3,goblet:.5,presse:2.75,leg_ext:1.1,leg_curl:.85,sdt_roum:.6,fentes:.35,bulgare:.35,hip_thrust:1.6,mollets:1.6,abduct:1.2,gainage:120,crunch_p:.8,releve:15,crunch_m:.9};
+const REF={dc_smith:1,dc_halt:.45,di_halt:.4,chest_press:1.1,pec_deck:1,cable_fly:.35,dips_ass:1.5,dips_lest:1.5,tirage:1,tract_ass:1.3,row_poulie:1,row_mach:.95,row_halt:.55,pullover:.55,face_pull:.45,dm_halt:.35,sh_press:.8,elev_lat:.21,elev_lat_p:.12,oiseau:.55,curl_halt:.26,curl_mart:.27,curl_poulie:.5,curl_pupitre:.5,tri_poulie:.55,barre_front:.5,tri_over:.4,tri_over_p:.5,squat_smith:1.3,goblet:.5,presse:2.75,leg_ext:1.1,leg_curl:.85,sdt_roum:.6,fentes:.35,bulgare:.35,hip_thrust:1.6,mollets:1.6,abduct:1.2,gainage:120,crunch_p:.8,releve:15,crunch_m:.9};
 const FEM={pec:.6,dos:.65,epa:.65,bic:.6,tri:.6,quad:.75,fess:.8,abs:.85,mol:.8};
 const RK=[['Fer','#8a919c',0],['Bronze','#c27a45',.4],['Argent','#9fadbf',.6],['Or','#e2ad22',.8],['Platine','#26b3bd',1.05],['Diamant','#6c7bff',1.3],['Champion','#e8457a',1.6]];
 const mOf=e=>ZSM[zonesOf(e)[0]];
@@ -1673,9 +1678,12 @@ document.addEventListener('click',()=>{wakeSync()});
 setInterval(tickRest,250);
 setInterval(()=>{const e=$('#el');if(e)e.textContent=elapsed()},15000);
 
+let MIGT=false;
+function migNote(){const n=S.p&&S.p._new;if(!n)return;delete S.p._new;saveP();if(MIGT)return;MIGT=true;const [e,dn]=n;
+ toast(EX[e][0]+' ajouté à ton mardi',()=>{const d=S.p.prog.find(x=>x.wd===1);if(d){d.it=d.it.filter(i=>i.e!==e);PV=null;saveP();rAll()}})}
 function start(data){lsLoad();const raw=S.p;S.p=normP(raw);if(!raw||raw.v!==2)lsSave();S.ss=(S.ss||[]).map(normS).filter(Boolean).sort(byDate);S.d=normD(S.d);
  if(SA){const c=$('.gear[data-t="coach"]');if(c)c.hidden=true;try{history.replaceState({b:1},'')}catch(e){}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
- sel=S.d?S.d.di:nextDay();applyTheme();troCheck(false);const t=data&&data.tab;go(t==='seance'||TT[t]?t:'seance');rWeek();connect();wakeSync();getDL().then(d=>{if(d&&tab==='set')rSet()})}
+ sel=S.d?S.d.di:nextDay();applyTheme();troCheck(false);const t=data&&data.tab;go(t==='seance'||TT[t]?t:'seance');rWeek();migNote();connect();wakeSync();getDL().then(d=>{if(d&&tab==='set')rSet()})}
 try{window.claude?.hot?.snapshot?.(()=>({tab}))}catch(e){}
 const H=window.claude?.hot;if(H&&H.ready)H.ready(start);else start(H?.data??{});
 }

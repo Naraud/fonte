@@ -1,6 +1,6 @@
 /* FONTE : marche hors connexion. Réponse depuis le cache, mise à jour en arrière-plan. */
 const P = 'fonte-android-v';
-const C = P + '7';
+const C = P + '8';
 const CORE = ["./", "./index.html", "../anim.js", "./manifest.webmanifest", "../icons/icon-192.png", "../icons/icon-512.png", "../icons/icon-32.png"];
 
 self.addEventListener('install', e => {
