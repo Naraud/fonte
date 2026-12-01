@@ -11,7 +11,7 @@ Carnet de muscu pour la salle, en français : séances, programme, sèche, cardi
 3. Choisis **Sur l'écran d'accueil**, laisse **Ouvrir comme app web** activé, puis **Ajouter**.
 4. Ouvre FONTE depuis l'icône : elle s'affiche en plein écran et marche même sans réseau à la salle.
 
-Sur Android : ouvre le lien dans Chrome, menu ⋮, puis **Ajouter à l'écran d'accueil** (ou **Installer l'application**).
+Sur Android : ouvre le lien dans Chrome, menu ⋮, puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**). Le bouton retour du téléphone ferme la fiche ouverte, puis revient à la séance.
 
 Utilise toujours l'appli depuis l'icône. Sur iPhone, l'icône et Safari ne partagent pas les mêmes données.
 

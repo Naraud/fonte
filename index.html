@@ -372,6 +372,7 @@ details.h li span{display:block;color:var(--mut)}
 .tabs button{min-height:62px;border:0;background:none;color:var(--mut);font:600 13px Barlow,sans-serif;display:grid;place-items:center;align-content:center;gap:3px;cursor:pointer}
 .tabs button[aria-current=page]{color:var(--blue)}
 .tabs svg{width:24px;height:24px}
+@media (max-width:389px){.tabs .wrap{padding-left:4px;padding-right:4px}.tabs button{font-size:12px;letter-spacing:-.01em}}
 .rest{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom,0px));z-index:19;background:var(--ink);color:var(--bg)}
 .rest .wrap{display:flex;align-items:center;gap:8px;padding-top:12px;padding-bottom:10px}
 .rtx{flex:1;display:flex;align-items:baseline;gap:8px}
@@ -1351,7 +1352,7 @@ function rAll(){applyTheme();rWeek();rHero();rView()}
 function applyTheme(){const st=S.p&&S.p.set,r=document.documentElement;if(!st)return;if(st.th==='auto')r.removeAttribute('data-theme');else r.dataset.theme=st.th;if(st.acc==='bleu')r.removeAttribute('data-acc');else r.dataset.acc=st.acc}
 function rSeanceAll(){rHero();if(tab==='seance')rSeance()}
 let prevTab='seance';
-function go(t,anchor){if(t!=='seance'&&!TT[t])return;const ov=x=>x==='set'||x==='coach';if(ov(t)&&!ov(tab))prevTab=tab;tab=t;
+function go(t,anchor,pop){if(t!=='seance'&&!TT[t])return;if(!pop&&t!==tab)navTab(t);const ov=x=>x==='set'||x==='coach';if(ov(t)&&!ov(tab))prevTab=tab;tab=t;
  ['seance','prog','seche','progres','hist','set','coach'].forEach(k=>{const v=$('#v-'+k);v.hidden=k!==t;if(k!==t)v.textContent='';const tb=$(`.tabs [data-t="${k}"]`);if(tb)tb.setAttribute('aria-current',k===t?'page':'false')});
  document.querySelectorAll('.gear').forEach(g=>g.setAttribute('aria-pressed',String(g.dataset.t===t)));
  rHero();rView();const a=anchor&&document.getElementById(anchor);if(a)a.scrollIntoView();else window.scrollTo(0,0)}
@@ -1395,8 +1396,15 @@ function openHow(id){const e=EX[id];if(!e)return;const F=window.FIG,m=MUS[e[1]],
 ${z.length?`<div class="howmus"><h3>Muscles travaillés</h3>${bodyMap(z,1)}<div class="howleg"><p><i class="lg z1"></i>Principal : <b>${esc(F.zl[z[0]])}</b></p>${z.length>1?`<p><i class="lg z2"></i>Secondaire${z.length>2?'s':''} : <b>${z.slice(1).map(k=>esc(F.zl[k])).join(', ')}</b></p>`:''}</div></div>`:''}
 <ol class="steps">${['Position','Mouvement','À éviter'].map((t,i)=>h[i]?`<li><b>${t}</b>${esc(h[i])}</li>`:'').join('')}</ol>
 <p class="tip"><b>Conseil :</b> ${esc(e[4])}</p><button class="nt" data-a="note" data-e="${id}">${S.p.notes[id]?`<b>Ta note :</b> ${esc(S.p.notes[id])}`:'+ Note de réglage pour cette machine'}</button>`);fx($('#sheetin'))}
-function openSheet(h){$('#sheetin').innerHTML=h;$('#sheet').hidden=false;$('#sheetin').scrollTop=0;$('#sheet').scrollTop=0;document.body.style.overflow='hidden';const b=$('#sheetin button');if(b)b.focus({preventScroll:true})}
-function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow=''}
+function openSheet(h){const was=!$('#sheet').hidden;$('#sheetin').innerHTML=h;$('#sheet').hidden=false;if(SA&&!was&&!(history.state&&history.state.sh)){try{history.pushState({sh:1},'')}catch(e){}}$('#sheetin').scrollTop=0;$('#sheet').scrollTop=0;document.body.style.overflow='hidden';const b=$('#sheetin button');if(b)b.focus({preventScroll:true})}
+function closeSheet(pop){const was=!$('#sheet').hidden;$('#sheet').hidden=true;document.body.style.overflow='';if(SA&&was&&!pop&&history.state&&history.state.sh){NAVP=true;try{history.back()}catch(e){NAVP=false}}}
+/* bouton retour d’Android (version GitHub) : ferme la fiche ouverte, sinon revient à la séance, sinon quitte l’appli */
+let NAVP=false;
+function navTab(t){if(!SA)return;const st=history.state||{};try{if(t==='seance'){if(!st.b){NAVP=true;history.back()}}else if(st.b)history.pushState({t},'');else history.replaceState({t},'')}catch(e){}}
+if(SA)addEventListener('popstate',e=>{const st=e.state||{};
+ if(NAVP){NAVP=false;if(st.b&&tab!=='seance'&&$('#sheet').hidden){try{history.pushState({t:tab},'')}catch(x){}}return}
+ if(!$('#sheet').hidden){closeSheet(true);if(st.sh){try{history.back()}catch(x){}}return}
+ go(st.t||'seance',null,true)});
 let tT=0;function toast(msg,undo){const t=$('#toast');t.textContent='';const sp=document.createElement('span');sp.textContent=msg;t.append(sp);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='Annuler';b.addEventListener('click',()=>{t.hidden=true;undo()});t.append(b)}
  t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},undo?6000:3200)}
@@ -1534,7 +1542,7 @@ setInterval(tickRest,250);
 setInterval(()=>{const e=$('#el');if(e)e.textContent=elapsed()},15000);
 
 function start(data){lsLoad();const raw=S.p;S.p=normP(raw);if(!raw||raw.v!==2)lsSave();S.ss=(S.ss||[]).map(normS).filter(Boolean).sort(byDate);S.d=normD(S.d);
- if(SA){const c=$('.gear[data-t="coach"]');if(c)c.hidden=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+ if(SA){const c=$('.gear[data-t="coach"]');if(c)c.hidden=true;try{history.replaceState({b:1},'')}catch(e){}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
  sel=S.d?S.d.di:nextDay();applyTheme();troCheck(false);const t=data&&data.tab;go(t==='seance'||TT[t]?t:'seance');rWeek();connect();wakeSync();getDL().then(d=>{if(d&&tab==='set')rSet()})}
 try{window.claude?.hot?.snapshot?.(()=>({tab}))}catch(e){}
 const H=window.claude?.hot;if(H&&H.ready)H.ready(start);else start(H?.data??{});
