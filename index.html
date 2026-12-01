@@ -300,6 +300,10 @@ details.prof summary{min-height:44px;display:flex;align-items:center;font-weight
 .lb .rk{font:700 22px 'Barlow Condensed',sans-serif;text-align:center}
 .lb small{display:block;color:var(--mut);font-size:13px}
 .lb .sc{text-align:right;white-space:nowrap}
+.lb li{grid-template-columns:2em minmax(0,1fr) auto 32px}
+.lb .dfx{width:32px;height:32px;min-height:0;font-size:14px}
+.dfb{margin:14px 0 6px}
+#df-out,#df-t{width:100%;box-sizing:border-box;font:15px/1.4 Barlow,sans-serif}
 .plsvg{display:block;width:100%;max-width:420px;height:auto;margin:14px auto 6px}
 .plb{fill:var(--eqd)}
 .plt{margin:6px 0 10px}
@@ -730,6 +734,8 @@ function normP(p){if(!p||typeof p!=='object')p={};const o={v:2,goal:GOALS[p.goal
  o.meas=(Array.isArray(p.meas)?p.meas:[]).filter(m=>m&&dd.test(m.d)).map(m=>{const x={d:m.d};MEAS.forEach(([k])=>{const v=inR(m[k],10,250);if(v!=null)x[k]=v});return x}).sort((a,b)=>a.d<b.d?-1:1).slice(-60);
  o.cardio=(Array.isArray(p.cardio)?p.cardio:[]).filter(x=>x&&dd.test(x.d)&&CM[x.m]).map(x=>({id:String(x.id||('c'+Math.random().toString(36).slice(2,9))).slice(0,24),d:x.d,t:+x.t||0,m:x.m,min:Math.max(1,Math.min(300,Math.round(+x.min||0))),i:[1,2,3].includes(+x.i)?+x.i:2,k:Math.max(0,Math.min(5000,Math.round(+x.k||0)))})).sort((a,b)=>a.d<b.d?-1:1).slice(-400);
  o.tro={};const tr=p.tro&&typeof p.tro==='object'?p.tro:{};TRO.forEach(t=>{if(dd.test(tr[t[0]]))o.tro[t[0]]=tr[t[0]]});o.trI=!!p.trI;
+ o.did=typeof p.did==='string'&&/^[a-z0-9]{6,12}$/.test(p.did)?p.did:Math.random().toString(36).slice(2,10).padEnd(8,'0');
+ o.friends=(Array.isArray(p.friends)?p.friends:[]).map(normF).filter(Boolean).slice(0,40);
  o.goals=(Array.isArray(p.goals)?p.goals:[]).filter(g=>g&&EX[g.e]&&K(g.e)==='w'&&inR(g.kg,1,500)!=null).map(g=>({e:g.e,kg:num(g.kg),d:dd.test(g.d)?g.d:dk(Date.now())})).slice(0,12);
  return o}
 function inR(v,a,b){const x=num(v);return x!=null&&x>=a&&x<=b?x:null}
@@ -902,7 +908,7 @@ function rProgres(){const now=Date.now(),ss=S.ss,m30=ss.filter(s=>now-Date.parse
  for(let r=0;r<7;r++){hm+=`<span class="hl">${DJ[r]}</span>`;for(let c=0;c<12;c++){const d=new Date(st);d.setDate(st.getDate()+c*7+r);const k=dk(d);hm+=`<i class="${days.has(k)?'on':''}${d.getTime()>now?' fu':''}${k===td?' td':''}"></i>`}}
  const recs=Object.keys(EX).filter(e=>K(e)==='w').map(e=>{const b=bestEver(e);return b&&{e,...b}}).filter(Boolean).sort((a,b)=>b.v-a.v).slice(0,10);
  const bw=S.p.bw.slice().sort((a,b)=>a.d<b.d?-1:1).slice(-6).reverse();
- $('#v-progres').innerHTML=`<nav class="jump" aria-label="Sections">${[['pr-bilan','Bilan'],['pr-obj','Objectifs'],['pr-tro','Trophées'],['pr-mus','Muscles'],['pr-reg','Régularité'],['pr-courbe','Courbe'],['pr-rec','Records'],['pr-photos','Photos'],...(SA?[]:[['pr-defi','Défi']]),['pr-corps','Corps']].map(([a,l])=>`<button data-a="jump" data-v="${a}">${l}</button>`).join('')}</nav><div class="figs">
+ $('#v-progres').innerHTML=`<nav class="jump" aria-label="Sections">${[['pr-bilan','Bilan'],['pr-obj','Objectifs'],['pr-tro','Trophées'],['pr-mus','Muscles'],['pr-reg','Régularité'],['pr-courbe','Courbe'],['pr-rec','Records'],['pr-photos','Photos'],['pr-defi','Défi'],['pr-corps','Corps']].map(([a,l])=>`<button data-a="jump" data-v="${a}">${l}</button>`).join('')}</nav><div class="figs">
 <div class="fg"><b>${m30.length}</b><span>séance${m30.length>1?'s':''} sur 30 jours</span></div>
 <div class="fg"><b>${stk}</b><span>semaine${stk>1?'s':''} d’affilée</span></div>
 <div class="fg"><b>${fmt(vw,0)}</b><span>kg soulevés cette semaine${ch!=null?` <em class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch} %</em>`:''}</span></div>
@@ -915,7 +921,7 @@ function rProgres(){const now=Date.now(),ss=S.ss,m30=ss.filter(s=>now-Date.parse
 <h2 class="sec" id="pr-courbe">Courbe par exercice</h2>${ex.length?`<label class="lbl" for="cx">Exercice</label><select id="cx">${ex.map(e=>`<option value="${e}"${e===cx?' selected':''}>${esc(EX[e][0])}</option>`).join('')}</select><p class="mut small" id="cxu">${esc(UNIT(cx))}</p>`:'<p class="mut">Ta courbe apparaît dès que tu as fait un exercice deux fois.</p>'}
 <div class="fig2" id="chart"><svg role="img" aria-label="Courbe de progression"></svg></div>
 <h2 class="sec" id="pr-rec">Records</h2>${recs.length?`<div class="rec hd"><span>Exercice</span><span>Meilleure série</span><span>1RM estimé</span></div>${recs.map(r=>`<div class="rec"><span><i class="dot" style="background:${MUS[EX[r.e][1]][1]}"></i>${esc(EX[r.e][0])}</span><span class="nw">${fmt(r.kg)} kg × ${r.reps}</span><b class="nw">${fmt(r.v)} kg</b></div>`).join('')}<p class="mut small">1RM estimé avec la formule d’Epley : charge × (1 + reps ÷ 30), séries de 15 reps maximum.</p>`:'<p class="mut">Tes meilleures séries s’afficheront ici après ta première séance.</p>'}
-${SA?'':`<h2 class="sec" id="pr-defi">Défi de la semaine</h2><div id="defi">${boardHTML()}</div>`}
+<h2 class="sec" id="pr-defi">Défi de la semaine</h2><div id="defi">${defiHTML()}</div>
 <h2 class="sec" id="pr-corps">Poids de corps</h2><form id="bwf"><label class="lbl" for="bwin">Poids du jour</label><div class="bwr"><input id="bwin" inputmode="decimal" autocomplete="off" placeholder="ex. 74,5"><span>kg</span><button class="btn p" type="submit">Enregistrer</button></div></form>
 ${bw.length?`<ul class="bwl">${bw.map((b,i)=>{const p=bw[i+1],d=p?b.kg-p.kg:null;return `<li><span>${new Date(b.d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span><b class="nw">${fmt(b.kg)} kg</b><span class="nw mut">${d==null?'':(d>0?'+':'')+fmt(d)+' kg'}</span></li>`}).join('')}</ul>`:''}
 <h2 class="sec">Mensurations</h2>${measHTML()}
@@ -1241,8 +1247,9 @@ ${sw('anim','Vignettes animées','Coupe-les pour économiser la batterie')}</div
 ${c.on?`<div class="srow col"><b>Mes infos</b><small>Elles servent à calculer tes calories.</small>${cutForm(c,kg,false)}</div>
 <div class="srow"><div><b>Terminer ma sèche</b><small>Tes pesées et ton journal restent enregistrés.</small></div><button class="lnk" data-a="cutstop">Terminer</button></div>`
 :`<div class="srow"><div><b>Pas de sèche en cours</b><small>Lance-la depuis l’onglet Sèche.</small></div><button class="lnk" data-a="tab" data-t="seche">Ouvrir</button></div>`}</div></section>
-${SA?'':`<section class="sgrp" id="g-defi"><h2>Défi entre potes</h2><div class="sbox">
-${sw('chal','Participer au défi','Ton prénom et tes stats de la semaine sont visibles par ceux qui ont accès à l’appli')}</div></section>`}
+<section class="sgrp" id="g-defi"><h2>Défi entre potes</h2><div class="sbox">
+<div class="srow"><div><b>${S.p.friends.length} pote${S.p.friends.length>1?'s':''} dans ton défi</b><small>Tes potes t’envoient leur score par message, tu le colles dans Progrès › Défi.</small></div><button class="lnk" data-a="tab" data-t="progres" data-g="pr-defi">Ouvrir</button></div>
+${S.p.friends.length?'<div class="srow"><div><b>Vider la liste</b><small>Retire tous les potes de ton classement.</small></div><button class="lnk danger" data-a="dfclear">Vider</button></div>':''}</div></section>
 <section class="sgrp" id="g-data"><h2>Données</h2><div class="sbox">
 <div class="srow"><div><b>Sauvegarde</b><small id="sync">${SYNC[sync]}</small></div></div>
 <div class="srow col"><b>Fichier de sauvegarde</b><small>${S.ss.length} séance${S.ss.length>1?'s':''}, ton programme, ta sèche, ton cardio et tes réglages, dans un fichier à garder sur ton téléphone ou ton ordi. Les photos n’y sont pas. ${st.bk?'Dernière sauvegarde : '+longD(st.bk)+'.':'Aucune sauvegarde pour l’instant.'}</small>
@@ -1323,11 +1330,41 @@ function openGoal(){const list=Object.keys(EX).filter(e=>K(e)==='w');openSheet(`
 <label class="lbl" for="go-kg" style="margin-top:14px">Charge visée</label><div class="bwr"><input id="go-kg" inputmode="decimal" autocomplete="off" placeholder="ex. 80"><span>kg</span></div><p class="mut small" id="go-b"></p>
 <button class="btn p wide2" type="submit">Ajouter l’objectif</button></form>`);const sync=()=>{const b=bestKg($('#go-e').value);$('#go-b').textContent=b.kg?'Ta meilleure charge actuelle : '+fmt(b.kg)+' kg':'Pas encore fait'};$('#go-e').addEventListener('change',sync);sync()}
 /* défi entre potes */
+/* défi par message : marche partout, sans serveur ni compte. Chacun envoie son score (WhatsApp, SMS…), les autres le collent ici */
+const DFX='FONTE1.',APPURL='https://naraud.github.io/fonte/';
+function normF(x){if(!x||typeof x!=='object')return null;const i=String(x.i||'').replace(/[^a-z0-9]/gi,'').toLowerCase().slice(0,12);if(i.length<6||!/^\d{4}-\d\d-\d\d$/.test(x.w))return null;
+ const c=(v,m)=>Math.max(0,Math.min(m,Math.round(+v||0)));return {i,n:String(x.n||'').replace(/\s+/g,' ').trim().slice(0,30)||'Sportif',w:x.w,s:c(x.s,21),v:c(x.v,1e7),r:c(x.r,500),st:c(x.st,520),g:c(x.g,9999),t:c(x.t,4e12)}}
+const b64e=t=>{let b='';new TextEncoder().encode(t).forEach(c=>{b+=String.fromCharCode(c)});return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)};
+function myScore(){const w=myWeek(),D=statData();return {i:S.p.did,n:(S.p.set.name||'').trim().slice(0,30),w:w.w,s:w.s,v:w.v,r:w.r,st:w.st,g:D.n?Math.round(D.gv*1000):0,t:Date.now()}}
+const encScore=o=>DFX+b64e(JSON.stringify([o.i,o.n,o.w,o.s,o.v,o.r,o.st,o.g,Math.round(o.t/1000)]));
+function decScores(t){const out=[];(String(t||'').match(/FONTE1\.[A-Za-z0-9_-]{10,}/g)||[]).forEach(c=>{try{const a=JSON.parse(b64d(c.slice(DFX.length)));if(Array.isArray(a)){const o=normF({i:a[0],n:a[1],w:a[2],s:a[3],v:a[4],r:a[5],st:a[6],g:a[7],t:(+a[8]||0)*1000});if(o)out.push(o)}}catch(e){}});return out}
+const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+function scoreText(o){const g=o.g?rankOf(o.g/1000):null;return `FONTE · Défi de la semaine\n${o.n} : ${pl(o.s,'séance')}, ${fmt(o.v,0)} kg, ${pl(o.r,'record')}${g?', rang '+g.name:''}\nPour l’ajouter : copie ce message, puis dans FONTE › Progrès › Défi, touche « Coller un score ».\nPas encore l’appli ? ${APPURL}\n${encScore(o)}`}
+function addScores(t){const L=decScores(t);if(!L.length){toast('Aucun score FONTE dans ce texte : copie tout le message de ton pote');return false}
+ let add=[],upd=0,me=0;L.forEach(o=>{if(o.i===S.p.did){me++;return}const j=S.p.friends.findIndex(f=>f.i===o.i);if(j<0){S.p.friends.push(o);add.push(o.n)}else if(o.t>=S.p.friends[j].t){S.p.friends[j]=o;upd++}});
+ if(!add.length&&!upd){toast(me?'C’est ton propre score':'Ce score est déjà à jour');return me?false:true}
+ S.p.friends=S.p.friends.slice(-40);saveP();rView();toast(add.length?add.join(', ')+(add.length>1?' ajoutés':' ajouté')+' au défi':'Score mis à jour');return true}
+async function dfSend(){const nm=$('#df-name');if(nm&&nm.value.trim()){S.p.set.name=nm.value.trim().slice(0,30);saveP()}
+ if(!(S.p.set.name||'').trim()){toast('Écris ton prénom d’abord');const f=$('#df-name');if(f)f.focus();else go('set');return}
+ const t=scoreText(myScore());
+ if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(t);toast('Score copié : colle-le dans WhatsApp ou tes SMS');return}catch(e){}
+ openSheet(`<div class="shd"><h2>Envoyer mon score</h2><button class="ib" data-a="close" aria-label="Fermer">✕</button></div><p>Copie ce message et envoie-le à tes potes.</p><textarea id="df-out" rows="7" readonly>${esc(t)}</textarea>`);const o=$('#df-out');if(o){o.focus();o.select()}}
+async function dfPaste(){try{if(navigator.clipboard&&navigator.clipboard.readText){const t=await navigator.clipboard.readText();if(decScores(t).length){addScores(t);return}}}catch(e){}
+ openSheet(`<div class="shd"><h2>Coller un score</h2><button class="ib" data-a="close" aria-label="Fermer">✕</button></div><form id="dff"><label class="lbl" for="df-t">Colle ici le message de ton pote</label><textarea id="df-t" rows="6" placeholder="FONTE · Défi de la semaine…"></textarea><button class="btn p wide2" type="submit" style="margin-top:12px">Ajouter au défi</button></form>`)}
+function defiHTML(){const wk=dk(monday(Date.now())),me=myScore(),F=S.p.friends,hasN=!!me.n;
+ const rows=[{...me,n:me.n||'Toi',me:1}].concat(F.map(f=>f.w===wk?f:{...f,s:0,v:0,r:0,old:f.w})).sort((a,b)=>b.s-a.s||b.v-a.v||b.r-a.r);
+ return `<p class="gtxt">Compare ta semaine avec tes potes, sur iPhone comme sur Android. Chacun <b>envoie son score</b> par message (WhatsApp, SMS…), les autres le <b>collent</b> ici. Rien n’est envoyé sur Internet par l’appli.</p>
+${hasN?'':`<label class="lbl" for="df-name" style="margin-top:12px">Ton prénom (vu par tes potes)</label><input id="df-name" class="inp" autocomplete="given-name" maxlength="30" placeholder="ex. Natheo">`}
+<div class="exf dfb"><button class="btn p" data-a="dfsend">Envoyer mon score</button><button class="btn" data-a="dfpaste">Coller un score</button></div>
+<ol class="lb">${rows.map((b,i)=>{const g=b.g?rankOf(b.g/1000):null;return `<li class="${b.me?'me':''}"><span class="rk">${i+1}</span><span class="nm"><b>${esc(b.n)}${b.me?' (toi)':''}</b><small>${b.old?'Pas de score cette semaine (dernier : sem. du '+new Date(b.old+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+')':(g?`<span style="color:${g.col};font-weight:700">${g.name}</span> · `:'')+pl(b.st,'semaine')+' d’affilée'}</small></span><span class="sc"><b>${pl(b.s,'séance')}</b><small>${fmt(b.v,0)} kg, ${pl(b.r,'record')}</small></span>${b.me?'<span></span>':`<button class="ib dfx" data-a="dfdel" data-i="${esc(b.i)}" aria-label="Retirer ${esc(b.n)} du défi">✕</button>`}</li>`}).join('')}</ol>
+<p class="mut small">${F.length?'Le classement se met à jour quand un pote t’envoie son nouveau score. Pense à envoyer le tien après chaque séance.':'Envoie ton score à tes potes : quand ils t’envoient le leur, colle-le ici pour les voir dans le classement.'}</p>`}
 let BOARD=null,boardErr='';
 function myWeek(){const w0=monday(Date.now()).getTime(),ss=S.ss.filter(s=>Date.parse(s.date)>=w0);return {w:dk(w0),s:ss.length,v:Math.round(ss.reduce((a,s)=>a+s.vol,0)),r:ss.reduce((a,s)=>a+s.pr.length,0),st:streak()}}
 function pushBoard(){if(!R||!R.db||!S.p.set.chal)return Promise.resolve();const d={n:(S.p.set.name||'Sportif').slice(0,30),...myWeek(),t:Date.now()};let ref;try{ref=R.db.doc('board/'+R.uid)}catch(e){return Promise.resolve()}
  return ref.set(d).then(()=>{boardErr=''},e=>{boardErr=e&&e.code==='invalid_argument'?'Tu n’as pas le droit d’écrire dans le défi : demande au propriétaire de l’appli de te donner le droit de modifier.':'Le défi est injoignable pour l’instant.'})}
-function loadBoard(){if(!R||!R.db)return;let q0;try{q0=R.db.collection('board')}catch(e){return}q0.get().then(q=>{BOARD=q.docs.map(x=>{const v=x.data()||{};return {id:x.id,n:String(v.n||'Sportif').slice(0,30),w:String(v.w||''),s:+v.s||0,v:+v.v||0,r:+v.r||0,st:+v.st||0}});if(tab==='progres'){const el=$('#defi');if(el)el.innerHTML=boardHTML()}},()=>{boardErr='Le défi est injoignable pour l’instant.'})}
+function loadBoard(){if(!R||!R.db)return;let q0;try{q0=R.db.collection('board')}catch(e){return}q0.get().then(q=>{BOARD=q.docs.map(x=>{const v=x.data()||{};return {id:x.id,n:String(v.n||'Sportif').slice(0,30),w:String(v.w||''),s:+v.s||0,v:+v.v||0,r:+v.r||0,st:+v.st||0}});},()=>{boardErr='Le défi est injoignable pour l’instant.'})}
 function boardHTML(){if(!R||!R.db)return '<p class="mut">Le défi a besoin de la sauvegarde sur ton compte Claude. Ouvre l’appli depuis Claude, connecté, pour y participer.</p>';
  if(!S.p.set.chal)return `<p class="gtxt">Compare tes séances de la semaine avec tes potes de la salle. Ton prénom des paramètres, ton nombre de séances, ton volume et tes records de la semaine sont visibles par les personnes qui ont accès à l’appli.</p><button class="btn p" data-a="chal" style="margin-top:12px">Participer au défi</button>`;
  const wk=dk(monday(Date.now())),me=R.uid,rows=(BOARD||[]).map(b=>b.w===wk?b:{...b,s:0,v:0,r:0}).sort((a,b)=>b.s-a.s||b.v-a.v);
@@ -1509,7 +1546,7 @@ function finish(){const D=S.d;if(!D)return;
  const n=items.reduce((a,it)=>a+it.sets.length,0);
  openSheet(`<div class="shd"><h2>Séance terminée</h2><button class="ib" data-a="close" aria-label="Fermer">✕</button></div><div class="fincoach"><p class="cbub2">${prs.length?'Record battu ! ':'Bien joué'+(S.p.set.name?' '+esc(S.p.set.name):'')+' ! '}${esc(s.n)} enregistrée.</p></div>${ups.length?`<div class="rkup"><b>Rang en hausse !</b>${ups.map(u=>`<div class="rku">${badge(u.r,44,'pop')}<span>${SM[u.k][0]}<small style="color:${u.r.col}">${u.r.name}</small></span></div>`).join('')}<button class="lnk" data-a="rksee">Voir mes stats</button></div>`:''}${nw.length?troNew(nw):''}<div class="figs"><div class="fg"><b>${s.dur}</b><span>minute${s.dur>1?'s':''}</span></div><div class="fg"><b>${n}</b><span>séries</span></div><div class="fg"><b>${fmt(s.vol,0)}</b><span>kg soulevés</span></div></div>
 ${prs.length?`<h3 class="sec">Records battus</h3><ul class="prs">${prs.map(p=>`<li><b>${esc(EX[p.e][0])}</b> : ${fmt(p.kg)} kg × ${p.reps}, 1RM estimé ${fmt(p.v)} kg</li>`).join('')}</ul>`:''}
-<p>Prochaine séance : <b>${esc(S.p.prog[sel].n)}</b></p><button class="btn p" data-a="close">Fermer</button>`)}
+<p>Prochaine séance : <b>${esc(S.p.prog[sel].n)}</b></p>${S.p.friends.length?'<button class="btn" data-a="dfsend" style="margin-bottom:10px">Envoyer mon score aux potes</button>':''}<button class="btn p" data-a="close">Fermer</button>`)}
 function quit(){const old=S.d;S.d=null;PV=null;stopRest();saveD();lastDone=0;rSeanceAll();toast('Séance abandonnée',()=>{if(S.d)return;S.d=old;saveD();rSeanceAll()})}
 function pickDay(d){if(S.d){if(S.d.di===d)return;if(S.d.items.some(x=>x.sets.some(y=>y.done))){toast('Termine ou abandonne d’abord la séance en cours');return}S.d=null;saveD()}sel=d;PV=null;lastDone=0;rSeanceAll()}
 function rebuild(o){const old=clone(S.p);Object.assign(S.p,o);S.p.prog=build(S.p.days,S.p.lvl);saveP();PV=null;if(!S.d)sel=nextDay();rAll();toast('Programme mis à jour',()=>{S.p=old;saveP();PV=null;if(!S.d)sel=nextDay();rAll()})}
@@ -1575,7 +1612,7 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'goaldel':{const j=+b.dataset.v,[g]=S.p.goals.splice(j,1);saveP();$('#goals').innerHTML=goalsHTML();toast('Objectif supprimé',()=>{S.p.goals.splice(j,0,g);saveP();$('#goals').innerHTML=goalsHTML()});break}
  case 'chal':setChal(true);break;
  case 'chaloff':setChal(false);break;
- case 'bref':BOARD=null;$('#defi').innerHTML=boardHTML();pushBoard().then(loadBoard);break;
+ case 'bref':break;
  case 'jump':{const t=document.getElementById(b.dataset.v);if(t)t.scrollIntoView();break}
  case 'phv':PHN=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));break;
  case 'phfil':PHV=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));phRender();break;
@@ -1605,6 +1642,10 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'calm':{CALM=Math.min(0,CALM+ +b.dataset.v);const c=$('#cal');if(c){c.outerHTML=calHTML();const n=$('#cal [data-a="calm"][data-v="'+b.dataset.v+'"]');if(n&&!n.disabled)n.focus();else{const o=$('#cal [data-a="calm"]');if(o)o.focus()}}break}
  case 'calday':{const t=document.getElementById('h-'+b.dataset.v);if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({block:'center'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}break}
  case 'rksee':closeSheet();go('stats');break;
+ case 'dfsend':dfSend();break;
+ case 'dfpaste':dfPaste();break;
+ case 'dfdel':{const j=S.p.friends.findIndex(f=>f.i===b.dataset.i);if(j>=0){const [f]=S.p.friends.splice(j,1);saveP();rView();toast(f.n+' retiré du défi',()=>{S.p.friends.splice(j,0,f);saveP();rView()})}break}
+ case 'dfclear':{const old=S.p.friends.slice();S.p.friends=[];saveP();rView();toast('Liste des potes vidée',()=>{S.p.friends=old;saveP();rView()});break}
  case 'smus':openMus(b.dataset.m);break;
  case 'trosee':closeSheet();go('progres','pr-tro');break;
  case 'ssteps':S.p.set.steps=+b.dataset.v;saveP();rView();break;
@@ -1653,6 +1694,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='coq'){CO.draft
  const fresh=promote(),s=S.d.items[+row.dataset.i].sets[+row.dataset.j],v=t.value.trim();s[f]=v===''?'':(num(v)??'');touch();if(fresh)rHero()});
 document.addEventListener('change',e=>{const id=e.target.id;
  if(id==='phin'){phAdd(e.target.files&&e.target.files[0]);return}
+ if(id==='df-name'){S.p.set.name=e.target.value.trim().slice(0,30);saveP();return}
  if(id==='bkin'){bkRead(e.target.files&&e.target.files[0]);e.target.value='';return}
  if((id==='cmpA'||id==='cmpB')&&PHC){PHC[id==='cmpA'?'a':'b']=e.target.value;phCmp();return}
  if(e.target.id==='cx'){cx=e.target.value;$('#cxu').textContent=UNIT(cx);drawChart()}});
@@ -1661,6 +1703,7 @@ document.addEventListener('submit',e=>{const id=e.target.id;
   if(v==null||v<25||v>350){toast('Entre un poids en kg, par exemple 74,5');return}setBW(v);saveP();rHero();rView();if(!troCheck(true).length)toast('Poids enregistré')}
  else if(id==='cutf'){e.preventDefault();cutSubmit()}
  else if(id==='caf'){e.preventDefault();caAdd()}
+ else if(id==='dff'){e.preventDefault();if(addScores($('#df-t').value))closeSheet()}
  else if(id==='cof'){e.preventDefault();const q=$('#coq');coachAsk(q?q.value:'')}
  else if(id==='notef'){e.preventDefault();saveNote(e.target.dataset.e,$('#note-t').value.trim())}
  else if(id==='mealf'){e.preventDefault();const t=dayLog(dk(Date.now())),js=[...e.target.querySelectorAll('input[name=mi]:checked')].map(x=>+x.value),its=js.map(j=>t.it[j]).filter(Boolean),n=$('#meal-n').value.trim().slice(0,40);
