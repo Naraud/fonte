@@ -470,6 +470,22 @@ details.srow summary::-webkit-details-marker{display:none}
 details.srow summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--mut)}
 details.srow[open] summary::after{content:'−'}
 @media (prefers-reduced-motion:reduce){.med.pop,.med.pop::before,.med.pop::after,.flash{animation:none}}
+.bmap{display:block;flex:none;width:62px;height:57px}
+.bmap.big{width:min(180px,46vw);height:auto}
+.bmb>*{fill:var(--bm0)}
+.bm{fill:var(--bm1);stroke:var(--bms);stroke-width:.8;stroke-linejoin:round}
+.bm.z1{fill:#e0362c}.bm.z2{fill:#f59a4a}
+.bmt{font:600 11px Barlow,sans-serif;fill:var(--mut);text-anchor:middle}
+:root{--bm0:light-dark(#e6e9ee,#2a2f37);--bm1:light-dark(#cdd3dc,#3a414c);--bms:light-dark(#f6f7f9,#1a1d23)}
+.musr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 8px;padding:6px 10px;border-radius:12px;background:var(--pan);font-size:14px;color:var(--mut);cursor:pointer}
+.musr b{color:var(--ink);font-weight:600}
+.musr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.howmus{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:12px;border-radius:16px;background:var(--pan)}
+.howmus h3{font-size:19px;margin-bottom:6px}
+.howmus p{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mut)}
+.howmus p b{font-size:16px;color:var(--ink)}
+.lg{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.lg.z1{background:#e0362c}.lg.z2{background:#f59a4a}
 </style>
 </head>
 <body>
@@ -539,6 +555,8 @@ curl_poulie:['Curl poulie basse','bra','Poulie basse','w','Tension continue, des
 tri_poulie:['Extension triceps poulie haute','bra','Poulie + corde','w','Coudes fixes le long du corps, écarte la corde en bas.'],
 barre_front:['Barre au front','bra','Barre EZ + banc','w','Coudes vers le plafond, descends la barre vers le front.'],
 tri_over:['Extension triceps au-dessus de la tête','bra','Haltère','w','Coudes serrés près de la tête, grande amplitude.'],
+tri_over_p:['Extension triceps poulie au-dessus de la tête','bra','Poulie basse + corde','w','Dos à la poulie, coudes près de la tête : seuls les avant-bras bougent.'],
+curl_pupitre:['Curl pupitre','bra','Pupitre + barre EZ (ou machine)','w','Bras à plat sur le pupitre, ne verrouille pas le coude en bas.'],
 squat_smith:['Squat à la Smith','jam','Smith machine','w','Pieds légèrement devant la barre, cuisses parallèles au sol, dos neutre.'],
 goblet:['Goblet squat','jam','Haltère','w','Haltère contre la poitrine, coudes qui descendent entre les genoux.'],
 presse:['Presse à cuisses','jam','Machine','w','Bas du dos collé au dossier, ne verrouille pas les genoux en haut.'],
@@ -735,13 +753,29 @@ function drawBar(){const f=$('#barfig');if(!f)return;const s=f.querySelector('sv
    g+=p.d?`<g class="${i===anim?'newp':''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(3,w/3)}" fill="${p.c}"/><rect x="${x}" y="${y+4}" width="${Math.max(1,w*.25)}" height="${h-8}" fill="#fff" opacity=".3"/></g>`
     :`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(3,w/3)}" fill="#fff" fill-opacity=".08"/>`})});
  s.innerHTML=g}
+/* carte des muscles : corps de face et de dos, muscle principal en rouge, secondaires en orange */
+const BMB=['<ellipse cx="50" cy="13" rx="8.5" ry="10.5"/>','<path d="M45 21h10l1 9H44z"/>','<path d="M33 30C40 28 60 28 67 30C72 32 74 38 72 46L68 62C67 72 66 80 66 88L64 98H36L34 88C34 80 33 72 32 62L28 46C26 38 28 32 33 30Z"/>'];
+const BMH=['<path d="M28 34C21 36 19 46 20 56L18 70C17 80 18 90 20 96H25C27 88 29 80 29 70L31 58C33 50 33 40 28 34Z"/>','<ellipse cx="22" cy="101" rx="3.6" ry="5.6"/>','<path d="M36 94C33 110 34 128 37 140C36 150 36 162 38 176H45C47 162 48 150 47 140C50 126 51 110 50 96Z"/>','<path d="M37.5 176h8l2.5 5h-12z"/>'];
+const BMM={
+ F:[['epa',1,'M33 30C25 31 21 38 22 47C26 45 30 42 34 39C35 35 35 32 33 30Z'],['pec',1,'M49.5 33C44 31 37 32 34.5 35C33 40 33 46 35 50C40 53 46 53 49.5 50Z'],['bic',1,'M22.5 48C21 54 21 60 22.5 64C25.5 64 28 60 29.5 54C30 50 29.5 46 28.5 44C26 45 24 46 22.5 48Z'],
+  ['',1,'M21 67C19 74 18.5 82 20 92H24C26 84 28 76 28.5 68Z'],['abs',1,'M35.5 53C35 62 35.5 72 37 82L42.5 86V55C40 54 37.5 53.5 35.5 53Z'],['abs',0,'M43.5 54h6v8h-6zM50.5 54h6v8h-6zM43.5 63.5h6v8h-6zM50.5 63.5h6v8h-6zM43.5 73h6v7.5h-6zM50.5 73h6v7.5h-6zM44 81.5h12l-1.5 8.5h-9z'],
+  ['abd',1,'M34.5 86C33.5 90 34 95 36 98C38 96 39.5 92 39 88Z'],['quad',1,'M36.5 97C34 108 34.5 122 37.5 134C40 137 44 137 46.5 134C48.5 122 49.5 108 49 99C45 96 40 95.5 36.5 97Z'],['mol',1,'M37.5 142C36 150 36.5 160 38.5 170H42C44 160 45 150 44.5 142Z']],
+ B:[['dos',0,'M50 22L44 27C40 29 36 30 33.5 31.5L43 36L50 56L57 36L66.5 31.5C64 30 60 29 56 27Z'],['epaA',1,'M33 30C25 31 21 38 22 47C26 45 30 42 34 39C35 35 35 32 33 30Z'],['tri',1,'M22 47C20.5 53 21 60 23 65C26 65 28.5 61 29.5 55C30 50 29.5 46 28.5 43C26 44 23.5 45 22 47Z'],
+  ['',1,'M21 67C19 74 18.5 82 20 92H24C26 84 28 76 28.5 68Z'],['dos',1,'M35 38C33 46 34 56 37.5 64C40.5 69 44 72 48.5 72.5L49 58L43.5 40Z'],['lomb',0,'M44 66h12c1 6 1.5 12 1.5 18h-15c0-6 .5-12 1.5-18z'],
+  ['abd',1,'M35.5 82C34 85 34 89 35.5 92C38 89 41 86 44 84.5C41 82.5 38 82 35.5 82Z'],['fess',1,'M37 86C34 92 35 100 40 104C44 106 48 105 49.5 102V88C46 85 41 84.5 37 86Z'],['isch',1,'M37 106C35.5 116 36 126 38.5 136C41 138 44.5 138 46.5 136C48.5 126 49 116 48.5 106C45 107 40.5 107 37 106Z'],['mol',1,'M37.5 141C35.5 147 35.5 156 38 163C40 166 43.5 166 45 163C47 156 47 147 45 141Z']]};
+const MZ={pec:['pec'],dos:['dos'],epa:['epa'],bra:['bic','tri'],jam:['quad','fess'],abs:['abs'],car:['quad','mol']};
+function zonesOf(id){const z=window.FIG&&window.FIG.has(id)?window.FIG.zones(id):[];return z.length?z:(EX[id]?MZ[EX[id][1]]||[]:[])}
+function bodyMap(z,big){const lv=k=>{const i=z.indexOf(k);return i<0?'':i?' z2':' z1'},M=(d,k,mir)=>`<path class="bm${lv(k)}" d="${d}"${mir?' transform="translate(100 0) scale(-1 1)"':''}/>`;
+ const fig=(v,x)=>`<g transform="translate(${x} 0)"><g class="bmb">${BMB.join('')}${BMH.join('')}<g transform="translate(100 0) scale(-1 1)">${BMH.join('')}</g></g>${BMM[v].map(([k,m,d])=>M(d,k,0)+(m?M(d,k,1):'')).join('')}${big?`<text x="50" y="194" class="bmt">${v==='F'?'Devant':'Derrière'}</text>`:''}</g>`;
+ return `<svg class="bmap${big?' big':''}" viewBox="0 0 200 ${big?200:184}" aria-hidden="true">${fig('F',0)}${fig('B',100)}</svg>`}
+function musTxt(z){const F=window.FIG;if(!F||!z.length)return '';return `<b>${esc(F.zl[z[0]]||'')}</b>${z.length>1?' · '+z.slice(1).map(k=>esc(F.zl[k]||'')).join(', '):''}`}
 function card(it,i,G){const e=EX[it.e],k=e[3],p=presc(it,G),m=MUS[e[1]],L=lastOf(it.e),DL=dlOn(),sg=DL?null:sugg(it,p),hasKg=k==='w'||k==='a',fin=it.r==='f',D=cur(),last=i===D.items.length-1,prevSS=i>0&&D.items[i-1].ss,note=S.p.notes[it.e],wu=warmTxt(it,p,sg,L);
  const lab=k==='t'?'Sec.':(k==='c'||fin)?'Min':'Reps';
  const rows=it.sets.map((s,j)=>{const ls=L?(L.sets[j]||L.sets[L.sets.length-1]):null;
   const prev=ls?(hasKg?fmt(ls.kg)+' × '+ls.reps:ls.reps+(k==='t'?' s':(k==='c'||fin)?' min':'')):'—';
   const pk=sg?sg.kg:(ls&&hasKg?(DL&&k==='w'?Math.max(stepOf(it.e),Math.round(ls.kg*.6/stepOf(it.e))*stepOf(it.e)):ls.kg):null),pr=ls?ls.reps:(p.u==='min'?p.lo:p.hi);
   return `<div class="row${s.done?' done':''}" data-i="${i}" data-j="${j}"><span class="n">${j+1}</span><span class="prev">${esc(prev)}</span>${hasKg?`<input id="kg-${i}-${j}" data-f="kg" inputmode="decimal" autocomplete="off" aria-label="Charge série ${j+1}" placeholder="${pk==null?'':esc(fmt(pk))}" value="${s.kg===''?'':esc(fmt(s.kg,2))}">`:'<span></span>'}<input id="rp-${i}-${j}" data-f="reps" inputmode="numeric" autocomplete="off" aria-label="${lab} série ${j+1}" placeholder="${esc(pr)}" value="${s.reps===''?'':esc(s.reps)}"><button class="ck" data-a="ck" aria-pressed="${s.done}" aria-label="Valider la série ${j+1}">✓</button></div>`}).join('');
- return `<article class="ex${it.ss&&!last?' ssA':''}${prevSS?' ssB':''}" data-i="${i}"><div class="exh"><button class="thm" data-a="how" data-e="${it.e}" style="--zc:${m[1]}" aria-label="Voir comment faire : ${esc(e[0])}"><svg data-ex="${it.e}" data-anim="${S.p.set.anim?1:0}" aria-hidden="true"></svg></button><button class="exn" data-a="how" data-e="${it.e}">${esc(e[0])}</button><button class="ib" data-a="swap" aria-label="Remplacer ${esc(e[0])}">⇄</button><span class="pres">${m[0]}, ${esc(ptxt(p))}${fin?', fin de séance':''}</span></div><button class="nt" data-a="note" data-e="${it.e}">${note?`<b>Réglage :</b> ${esc(note)}`:'+ Note de réglage'}</button>${wu?`<p class="wu">${wu}</p>`:''}${sg?`<p class="sug">${esc(sg.txt)}</p>`:''}<div class="sets"><div class="row hd"><span></span><span>Précédent</span><span>${hasKg?(k==='a'?'Aide kg':'kg'):''}</span><span>${lab}</span><span></span></div>${rows}</div>${fin?'':`<div class="exf"><button class="lnk" data-a="adds">+ Série</button>${it.sets.length>1?'<button class="lnk" data-a="rms">− Série</button>':''}${isBar(it.e)?'<button class="lnk" data-a="plates">Disques</button>':''}${last?'':`<button class="lnk" data-a="sset" aria-pressed="${!!it.ss}">Superset</button>`}<button class="lnk" data-a="rmex">Retirer</button></div>`}</article>${it.ss&&!last?'<p class="sslink">Superset : enchaîne avec l’exercice suivant, repos après les deux</p>':''}`}
+ return `<article class="ex${it.ss&&!last?' ssA':''}${prevSS?' ssB':''}" data-i="${i}"><div class="exh"><button class="thm" data-a="how" data-e="${it.e}" style="--zc:${m[1]}" aria-label="Voir comment faire : ${esc(e[0])}"><svg data-ex="${it.e}" data-anim="${S.p.set.anim?1:0}" aria-hidden="true"></svg></button><button class="exn" data-a="how" data-e="${it.e}">${esc(e[0])}</button><button class="ib" data-a="swap" aria-label="Remplacer ${esc(e[0])}">⇄</button><span class="pres">${m[0]}, ${esc(ptxt(p))}${fin?', fin de séance':''}</span></div>${K(it.e)==='c'?'':`<button class="musr" data-a="how" data-e="${it.e}" aria-label="Muscles travaillés : ${esc(zonesOf(it.e).map(k=>window.FIG?window.FIG.zl[k]:k).join(', '))}">${bodyMap(zonesOf(it.e))}<span>${musTxt(zonesOf(it.e))}</span></button>`}<button class="nt" data-a="note" data-e="${it.e}">${note?`<b>Réglage :</b> ${esc(note)}`:'+ Note de réglage'}</button>${wu?`<p class="wu">${wu}</p>`:''}${sg?`<p class="sug">${esc(sg.txt)}</p>`:''}<div class="sets"><div class="row hd"><span></span><span>Précédent</span><span>${hasKg?(k==='a'?'Aide kg':'kg'):''}</span><span>${lab}</span><span></span></div>${rows}</div>${fin?'':`<div class="exf"><button class="lnk" data-a="adds">+ Série</button>${it.sets.length>1?'<button class="lnk" data-a="rms">− Série</button>':''}${isBar(it.e)?'<button class="lnk" data-a="plates">Disques</button>':''}${last?'':`<button class="lnk" data-a="sset" aria-pressed="${!!it.ss}">Superset</button>`}<button class="lnk" data-a="rmex">Retirer</button></div>`}</article>${it.ss&&!last?'<p class="sslink">Superset : enchaîne avec l’exercice suivant, repos après les deux</p>':''}`}
 const isBar=e=>/Smith|Barre/.test(EX[e][2]);
 function warmTxt(it,p,sg,L){if(!S.p.set.wu||it.r!=='m'||K(it.e)!=='w')return '';const L2=L&&L.sets.length?Math.max(...L.sets.map(x=>x.kg)):null,W=sg?sg.kg:L2;
  if(!W||W<15)return '<b>Échauffement :</b> 2 séries légères (10 puis 5 reps) avant tes séries.';
@@ -1327,7 +1361,7 @@ function openHow(id){const e=EX[id];if(!e)return;const F=window.FIG,m=MUS[e[1]],
  openSheet(`<div class="shd"><h2>${esc(e[0])}</h2><button class="ib" data-a="close" aria-label="Fermer">✕</button></div>
 <div class="howfig" style="--zc:${m[1]}">${F&&F.has(id)?`<svg data-ex="${id}" data-anim="2" role="img" aria-label="Animation du mouvement : ${esc(e[0])}"></svg>`:''}</div>
 <div class="howctl"><button class="lnk" data-a="slow" aria-pressed="false">Ralenti</button><span class="mut small">${esc(e[2])}</span></div>
-${z.length?`<p class="musc">${z.map((k,i)=>`<span class="${i?'m2':'m1'}" style="--zc:${m[1]}">${esc(F.zl[k])}</span>`).join('')}</p>`:''}
+${z.length?`<div class="howmus">${bodyMap(z,1)}<div><h3>Muscles travaillés</h3><p><i class="lg z1"></i>Principal<br><b>${esc(F.zl[z[0]])}</b></p>${z.length>1?`<p><i class="lg z2"></i>Secondaire${z.length>2?'s':''}<br><b>${z.slice(1).map(k=>esc(F.zl[k])).join(', ')}</b></p>`:''}</div></div>`:''}
 <ol class="steps">${['Position','Mouvement','À éviter'].map((t,i)=>h[i]?`<li><b>${t}</b>${esc(h[i])}</li>`:'').join('')}</ol>
 <p class="tip"><b>Conseil :</b> ${esc(e[4])}</p><button class="nt" data-a="note" data-e="${id}">${S.p.notes[id]?`<b>Ta note :</b> ${esc(S.p.notes[id])}`:'+ Note de réglage pour cette machine'}</button>`);fx($('#sheetin'))}
 function openSheet(h){$('#sheetin').innerHTML=h;$('#sheet').hidden=false;document.body.style.overflow='hidden';const b=$('#sheetin button');if(b)b.focus({preventScroll:true})}

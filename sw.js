@@ -1,5 +1,5 @@
 /* FONTE : marche hors connexion. Réponse depuis le cache, mise à jour en arrière-plan. */
-const C = 'fonte-v1';
+const C = 'fonte-v2';
 const CORE = ['./', './index.html', './anim.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-32.png'];
 
 self.addEventListener('install', e => {

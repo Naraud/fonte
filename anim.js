@@ -145,6 +145,12 @@ tri_poulie:{v:'S',z:['tri'],A:{hip:[102,90],t:12,foot:[106,164],ua:2,fa:155},B:{
 barre_front:{v:'S',z:['tri'],A:{...lying,ua:192,fa:192},B:{fa:320},back:press,front:J=>bar(J.w,9)},
 tri_over:{v:'S',z:['tri'],A:{hip:[100,119],t:0,foot:[146,164],ua:182,fa:182},B:{fa:330},
  back:()=>[L(88,131,88,FL,'q',4),L(120,131,120,FL,'q',4),Rc(76,124,56,7,'qp',3)],front:J=>db(J.w)},
+tri_over_p:{v:'S',z:['tri'],A:{hip:[110,92],t:18,foot:[138,164],foot2:[86,162],ua:138,fa:138},B:{fa:296},
+ back:J=>[Rc(12,4,10,164,'qb'),...cab([24,150],J.w)],front:J=>[Lp(J.w,ad(J.w,[0,1],8),'qs',3)]},
+curl_pupitre:{v:'S',z:['bic'],A:{hip:[96,119],t:14,foot:[140,164],ua:52,fa:62},B:{fa:168},
+ back:J=>{const d=[J.e[0]-J.s[0],J.e[1]-J.s[1]],l=Math.hypot(d[0],d[1])||1,u=[d[0]/l,d[1]/l],n=[-u[1],u[0]],p1=ad(ad(J.s,n,11),u,6),p2=ad(ad(J.e,n,11),u,9),m=ad([(p1[0]+p2[0])/2,(p1[1]+p2[1])/2],n,4);
+  return [Lp(p1,p2,'qpl',10),L(m[0],m[1],m[0],FL,'q',4),Rc(J.h[0]-18,J.h[1]+5,34,7,'qp',3),L(J.h[0]-2,J.h[1]+12,J.h[0]-2,FL,'q',4)]},
+ front:J=>bar(J.w,9)},
 squat_smith:{v:'S',z:['quad','fess'],A:{hip:[101,90],t:6,foot:[116,164],hr:[-6,-3],ab:-1},B:{hip:[82,124],t:32},
  back:()=>[L(100,26,100,FL,'qs',3),L(92,26,108,26,'qs',4)],front:J=>bar(J.tr,12)},
 goblet:{v:'S',z:['quad','fess'],A:{hip:[104,90],t:4,foot:[116,164],hr:[13,-14]},B:{hip:[92,126],t:18},front:J=>dbl(J.w,0)},
@@ -194,6 +200,8 @@ stepper:{v:'S',z:['fess','quad'],per:1.4,fn:p=>{const s=.5-.5*Math.cos(2*Math.PI
 /* ---------- textes des fiches ---------- */
 const ZL={pec:'Pectoraux',tri:'Triceps',epa:'Épaules',epaA:'Arrière d’épaule',dos:'Dos',bic:'Biceps',lomb:'Lombaires',abs:'Abdos',quad:'Quadriceps',isch:'Ischio-jambiers',fess:'Fessiers',mol:'Mollets',abd:'Moyen fessier'};
 const HOW={
+tri_over_p:['Poulie en bas avec la corde. Dos à la machine, un pied devant l’autre, buste un peu penché, la corde derrière la tête.','Tends les bras vers le haut et l’avant en gardant les coudes près de la tête, puis laisse revenir lentement derrière la tête.','Écarter les coudes vers l’extérieur ou cambrer le bas du dos pour finir la rep.'],
+curl_pupitre:['Règle le siège pour que tes aisselles touchent le haut du pupitre. Bras posés à plat, barre EZ en prise paumes vers le haut.','Monte la barre en pliant les coudes jusqu’à ce que les avant-bras soient presque verticaux, serre 1 s, puis redescends en 3 s.','Décoller les coudes du pupitre, ou tendre complètement le bras en bas : garde un léger pli.'],
 dc_halt:['Allongé sur le banc plat, pieds au sol, un haltère dans chaque main au-dessus de la poitrine.','Descends les haltères sur les côtés de la poitrine en 2 s, coudes à 45°, puis pousse vers le haut en expirant.','Décoller les fesses du banc ou ouvrir les coudes à 90° du corps.'],
 dc_smith:['Règle la barre au-dessus du bas des pecs. Mains un peu plus larges que les épaules, omoplates serrées.','Décroche la barre, descends-la jusqu’à frôler la poitrine, puis pousse droit vers le haut.','Faire rebondir la barre sur la poitrine. Mets les sécurités à la bonne hauteur.'],
 di_halt:['Banc incliné à 30° maximum, dos collé au dossier, haltères au niveau du haut des pecs.','Pousse les haltères vers le haut en les rapprochant légèrement, puis redescends lentement.','Un dossier trop relevé : ce sont alors les épaules qui travaillent.'],

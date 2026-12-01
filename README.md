@@ -17,6 +17,7 @@ Utilise toujours l'appli depuis l'icône. Sur iPhone, l'icône et Safari ne part
 
 ## Ce qu'il y a dedans
 
+- Schéma du corps (devant et derrière) avec les muscles travaillés par chaque exercice
 - Séance du jour avec animations de chaque exercice, chrono de repos, échauffement, supersets, calcul des disques et notes de réglage des machines
 - Programme modifiable (split du lundi au jeudi ou 2 à 6 séances par semaine)
 - Sèche : calories, protéines, repas favoris, eau, pas, pesées et courbe de poids
