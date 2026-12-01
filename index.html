@@ -470,22 +470,23 @@ details.srow summary::-webkit-details-marker{display:none}
 details.srow summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--mut)}
 details.srow[open] summary::after{content:'−'}
 @media (prefers-reduced-motion:reduce){.med.pop,.med.pop::before,.med.pop::after,.flash{animation:none}}
-.bmap{display:block;flex:none;width:62px;height:57px}
-.bmap.big{width:min(180px,46vw);height:auto}
-.bmb>*{fill:var(--bm0)}
-.bm{fill:var(--bm1);stroke:var(--bms);stroke-width:.8;stroke-linejoin:round}
-.bm.z1{fill:#e0362c}.bm.z2{fill:#f59a4a}
+.bmap{display:block;flex:none;width:60px;height:66px}
+.bmap.big{width:min(330px,100%);height:auto;margin:0 auto}
+.bmo path{fill:var(--bm0);stroke:var(--bm0);stroke-width:3.4;stroke-linejoin:round}
+.bm{fill:var(--bm1);stroke:var(--bm0);stroke-width:1;stroke-linejoin:round}
+.bm.z1{fill:#ec3b2f}.bm.z2{fill:#f6a04d}
 .bmt{font:600 11px Barlow,sans-serif;fill:var(--mut);text-anchor:middle}
-:root{--bm0:light-dark(#e6e9ee,#2a2f37);--bm1:light-dark(#cdd3dc,#3a414c);--bms:light-dark(#f6f7f9,#1a1d23)}
+:root{--bm0:light-dark(#e8ebf0,#2c323c);--bm1:light-dark(#c3cad5,#454d5a)}
 .musr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 8px;padding:6px 10px;border-radius:12px;background:var(--pan);font-size:14px;color:var(--mut);cursor:pointer}
 .musr b{color:var(--ink);font-weight:600}
 .musr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.howmus{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:12px;border-radius:16px;background:var(--pan)}
-.howmus h3{font-size:19px;margin-bottom:6px}
-.howmus p{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--mut)}
+.howmus{margin:14px 0 4px;padding:14px 12px 12px;border-radius:16px;border:1.5px solid var(--line)}
+.howleg{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:10px}
+.howmus h3{font-size:19px;margin:0 0 8px;text-align:center}
+.howmus p{margin:0;font-size:14px;line-height:1.35;color:var(--mut)}
 .howmus p b{font-size:16px;color:var(--ink)}
 .lg{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.lg.z1{background:#e0362c}.lg.z2{background:#f59a4a}
+.lg.z1{background:#ec3b2f}.lg.z2{background:#f6a04d}
 </style>
 </head>
 <body>
@@ -538,9 +539,10 @@ chest_press:['Chest press','pec','Machine','w','Poignées à hauteur de poitrine
 pec_deck:['Butterfly (pec deck)','pec','Machine','w','Coudes légèrement fléchis, serre 1 s quand les mains se rejoignent.'],
 cable_fly:['Écarté poulie vis-à-vis','pec','Poulies','w','Buste un peu penché, ramène les mains devant toi comme pour enlacer un arbre.'],
 dips_ass:['Dips assistés','pec','Machine assistée','a','Buste penché en avant. Moins de contrepoids = plus dur.'],
+dips_lest:['Dips lestés','pec','Barres parallèles + ceinture de lest','w','Note le poids ajouté à la ceinture. Buste penché en avant, coudes à 90° en bas.'],
 tirage:['Tirage vertical','dos','Poulie haute','w','Tire vers le haut de la poitrine, coudes vers les hanches, sans balancer.'],
 tract_ass:['Tractions assistées','dos','Machine assistée','a','Bras tendus en bas, menton au-dessus des poignées. Moins de contrepoids = plus dur.'],
-row_poulie:['Rowing assis poulie basse','dos','Poulie basse','w','Dos droit, tire vers le nombril et serre les omoplates.'],
+row_poulie:['Tirage horizontal','dos','Poulie basse','w','Dos droit, tire vers le nombril et serre les omoplates.'],
 row_halt:['Rowing haltère un bras','dos','Haltère + banc','w','Genou et main sur le banc, tire le coude vers la hanche. Reps par bras.'],
 pullover:['Pull-over poulie haute','dos','Poulie haute','w','Bras presque tendus, ramène la barre jusqu’aux cuisses.'],
 face_pull:['Face pull','epa','Poulie + corde','w','Corde à hauteur des yeux, écarte les mains en tirant vers ton visage.'],
@@ -753,21 +755,50 @@ function drawBar(){const f=$('#barfig');if(!f)return;const s=f.querySelector('sv
    g+=p.d?`<g class="${i===anim?'newp':''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(3,w/3)}" fill="${p.c}"/><rect x="${x}" y="${y+4}" width="${Math.max(1,w*.25)}" height="${h-8}" fill="#fff" opacity=".3"/></g>`
     :`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(3,w/3)}" fill="#fff" fill-opacity=".08"/>`})});
  s.innerHTML=g}
-/* carte des muscles : corps de face et de dos, muscle principal en rouge, secondaires en orange */
-const BMB=['<ellipse cx="50" cy="13" rx="8.5" ry="10.5"/>','<path d="M45 21h10l1 9H44z"/>','<path d="M33 30C40 28 60 28 67 30C72 32 74 38 72 46L68 62C67 72 66 80 66 88L64 98H36L34 88C34 80 33 72 32 62L28 46C26 38 28 32 33 30Z"/>'];
-const BMH=['<path d="M28 34C21 36 19 46 20 56L18 70C17 80 18 90 20 96H25C27 88 29 80 29 70L31 58C33 50 33 40 28 34Z"/>','<ellipse cx="22" cy="101" rx="3.6" ry="5.6"/>','<path d="M36 94C33 110 34 128 37 140C36 150 36 162 38 176H45C47 162 48 150 47 140C50 126 51 110 50 96Z"/>','<path d="M37.5 176h8l2.5 5h-12z"/>'];
-const BMM={
- F:[['epa',1,'M33 30C25 31 21 38 22 47C26 45 30 42 34 39C35 35 35 32 33 30Z'],['pec',1,'M49.5 33C44 31 37 32 34.5 35C33 40 33 46 35 50C40 53 46 53 49.5 50Z'],['bic',1,'M22.5 48C21 54 21 60 22.5 64C25.5 64 28 60 29.5 54C30 50 29.5 46 28.5 44C26 45 24 46 22.5 48Z'],
-  ['',1,'M21 67C19 74 18.5 82 20 92H24C26 84 28 76 28.5 68Z'],['abs',1,'M35.5 53C35 62 35.5 72 37 82L42.5 86V55C40 54 37.5 53.5 35.5 53Z'],['abs',0,'M43.5 54h6v8h-6zM50.5 54h6v8h-6zM43.5 63.5h6v8h-6zM50.5 63.5h6v8h-6zM43.5 73h6v7.5h-6zM50.5 73h6v7.5h-6zM44 81.5h12l-1.5 8.5h-9z'],
-  ['abd',1,'M34.5 86C33.5 90 34 95 36 98C38 96 39.5 92 39 88Z'],['quad',1,'M36.5 97C34 108 34.5 122 37.5 134C40 137 44 137 46.5 134C48.5 122 49.5 108 49 99C45 96 40 95.5 36.5 97Z'],['mol',1,'M37.5 142C36 150 36.5 160 38.5 170H42C44 160 45 150 44.5 142Z']],
- B:[['dos',0,'M50 22L44 27C40 29 36 30 33.5 31.5L43 36L50 56L57 36L66.5 31.5C64 30 60 29 56 27Z'],['epaA',1,'M33 30C25 31 21 38 22 47C26 45 30 42 34 39C35 35 35 32 33 30Z'],['tri',1,'M22 47C20.5 53 21 60 23 65C26 65 28.5 61 29.5 55C30 50 29.5 46 28.5 43C26 44 23.5 45 22 47Z'],
-  ['',1,'M21 67C19 74 18.5 82 20 92H24C26 84 28 76 28.5 68Z'],['dos',1,'M35 38C33 46 34 56 37.5 64C40.5 69 44 72 48.5 72.5L49 58L43.5 40Z'],['lomb',0,'M44 66h12c1 6 1.5 12 1.5 18h-15c0-6 .5-12 1.5-18z'],
-  ['abd',1,'M35.5 82C34 85 34 89 35.5 92C38 89 41 86 44 84.5C41 82.5 38 82 35.5 82Z'],['fess',1,'M37 86C34 92 35 100 40 104C44 106 48 105 49.5 102V88C46 85 41 84.5 37 86Z'],['isch',1,'M37 106C35.5 116 36 126 38.5 136C41 138 44.5 138 46.5 136C48.5 126 49 116 48.5 106C45 107 40.5 107 37 106Z'],['mol',1,'M37.5 141C35.5 147 35.5 156 38 163C40 166 43.5 166 45 163C47 156 47 147 45 141Z']]};
+/* carte des muscles : corps de face et de dos (demi-corps dessiné puis retourné), principal en rouge, secondaires en orange */
+const rr=(x,y,w,h,r=2.2)=>`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+const BMN={/* parties neutres : [d, symétrique ?] */
+ F:[['M48.5 19a11.5 14.5 0 1 0 23 0a11.5 14.5 0 1 0-23 0Z',0],['M54 30C54 36 53 41 51 45H69C67 41 66 36 66 30Z',0],['M44 121C47 131 52 139 60 145C68 139 73 131 76 121Z',0],
+  ['M15.5 106a6 4.5 0 1 0 12 0a6 4.5 0 1 0-12 0Z',1],['M11 139C9 146 9 153 12 158C15 160 18 157 19 151L20 140Z',1],['M39.5 197a6.5 6 0 1 0 13 0a6.5 6 0 1 0-13 0Z',1],['M38 202C37 216 38 232 40 244H50C51 232 52 216 52 202Z',1],['M39.5 244C38.5 250 38.5 255 40.5 258H51C52 254 51 249 50 244Z',1]],
+ B:[['M48.5 19a11.5 14.5 0 1 0 23 0a11.5 14.5 0 1 0-23 0Z',0],['M54 30C54 36 53 41 51 45H69C67 41 66 36 66 30Z',0],
+  ['M15.5 106a6 4.5 0 1 0 12 0a6 4.5 0 1 0-12 0Z',1],['M11 139C9 146 9 153 12 158C15 160 18 157 19 151L20 140Z',1],['M39.5 199a7 5 0 1 0 14 0a7 5 0 1 0-14 0Z',1],['M39 228C38.5 234 39 240 40 244H50C51 240 51.5 234 51 228Z',1],['M39.5 244C38.5 250 38.5 255 40.5 258H51C52 254 51 249 50 244Z',1]]};
+const BMM={/* muscles : [zones, d] ; zones[0] = zone propre, les suivantes allument en secondaire */
+ F:[[['bic'],'M22 81C19 88 18 95 19 101C21 104 25 104 27 100C29 94 30 87 30 80C30 75 29 71 27 69C24 72 22 76 22 81Z'],
+  [['dos'],'M52 41C47 44 40 46 33 48C40 50 48 50 55 47Z'],
+  [['epa','epaA'],'M33 48C25 49 20 55 19 64C18 71 19 76 21 80C25 74 29 68 33 63C36 59 39 54 41 50C38 48 35 48 33 48Z'],
+  [['pec'],'M58.5 51C52 49.5 46 49.5 42 50.5C38 55 34 61 32 67C34 74 39 79 46 81C52 82 56 80 58.5 77Z'],
+  [[],'M17 109C14 117 12 127 12 137L19 139C22 129 25 119 27 110C25 107 20 107 17 109Z'],
+  [['abs'],'M33 77C34 88 36 99 38 109C39 115 41 120 44 123L47.5 119V86C42 84 37 81 33 77Z'],
+  [['abs'],rr(49,83,10,10.5)+rr(49,95.5,10,10.5)+rr(49,108,10,10)+'M49 120H59V137C57 140 55 141 54 141C52 139 50 133 49 127Z'],
+  [['abd'],'M37 118C35 124 35 131 37 138C40 133 42 127 42 121Z'],
+  [['quad'],'M38 138C34 152 33 168 34 182C35 188 37 192 40 194C41 186 42 176 43 166C44 156 44 146 43 140Z'],
+  [['quad'],'M44.5 141C45.5 151 46.5 162 46.5 174C46.5 182 47 188 48.5 192C51.5 190 53 184 53 176C53 162 52 151 50 143C48 141 46 140 44.5 141Z'],
+  [['quad'],'M53.5 168C55.5 174 56.5 182 55.5 189C53.5 192.5 51 193.5 49.5 192C50.5 186 51.5 178 53.5 168Z'],
+  [[],'M51 143C53.5 150 55.5 158 56.5 166C57.5 160 58 152 58 146C56 144 53.5 143 51 143Z'],
+  [[],'M39 203C37.5 214 37.5 226 39.5 238H43C44 226 44.5 214 44 203Z'],
+  [['mol'],'M49.5 203C52.5 210 53.5 220 52 231C50.5 234 48.5 235 47.5 233C47 222 47 212 48 204Z']],
+ B:[[['tri'],'M21 79C18 87 17 95 18 102C20 106 24 106 27 102C29 95 30 88 30 81C29 76 27 72 25 71C23 73 21 76 21 79Z'],
+  [['dos'],'M60 34C56 39 51 42 44 44.5C39 46 35 47 32.5 48C38 52 44 56 49 61C53 67 57 77 60 88Z'],
+  [['epaA','epa'],'M33 48C25 49 20 55 19 64C18 71 19 76 21 80C25 74 30 67 35 61C37 57 37 52 33 48Z'],
+  [['dos'],'M36.5 59C40.5 62.5 45 66 49 70.5L52.5 65.5C49.5 61 45 56.5 40 53.5C38 54.5 36.5 56.5 36.5 59Z'],
+  [[],'M17 109C14 117 12 127 12 137L19 139C22 129 25 119 27 110C25 107 20 107 17 109Z'],
+  [['dos'],'M37 64C34 74 34 86 36 96C38 106 42 113 47 117L55.5 107C54.5 97 52.5 86 49.5 76C46 70 42 66 37 64Z'],
+  [['lomb'],'M56.5 91L59.5 89V127C57.5 127.5 55.5 125.5 54 121.5C53 111 54 100 56.5 91Z'],
+  [['abd'],'M37 117C35 123 35 129 37 134C41 130 46 127 51 125C47 121 42 118 37 117Z'],
+  [['fess'],'M38 131C35 139 36 149 41 155C46 159 53 159.5 59.5 156.5V131C53 127.5 45 127.5 38 131Z'],
+  [['isch'],'M38 160C36 172 36 184 38 195C40 197.5 43 197.5 45 195C46 184 47 172 46.5 161.5C44 161 41 160.5 38 160Z'],
+  [['isch'],'M48 162C49 174 50 186 49 195C51 197.5 54 197.5 56 195C57 184 57.5 172 56.5 160.5C53.5 162 50.5 162.5 48 162Z'],
+  [['mol'],'M38.5 204C36.5 212 36.5 222 39 230C41 232.5 44 232.5 45 229C46 220 46 211 45 204Z'],
+  [['mol'],'M47 204C48 212 49 222 47.5 232C49.5 234.5 52.5 233.5 54 230C56 222 56 212 53.5 205Z']]};
+function bodyMap(z,big){const MIR=' transform="translate(120 0) scale(-1 1)"';
+ const lv=ks=>{let b=9;ks.forEach((k,j)=>{const i=z.indexOf(k);if(i>=0)b=Math.min(b,j?Math.max(1,i):i)});return b>8?'':b?' z2':' z1'};
+ const fig=(v,x)=>{const all=BMN[v].map(([d,m])=>[d,m]).concat(BMM[v].map(([k,d])=>[d,1]));
+  const sil=all.map(([d,m])=>`<path d="${d}"/>`+(m?`<path d="${d}"${MIR}/>`:'')).join('');
+  const mus=BMM[v].map(([k,d])=>{const c='bm'+lv(k);return `<path class="${c}" d="${d}"/><path class="${c}" d="${d}"${MIR}/>`}).join('');
+  return `<g transform="translate(${x} 0)"><g class="bmo">${sil}</g>${mus}${big?`<text x="60" y="276" class="bmt">${v==='F'?'Devant':'Derrière'}</text>`:''}</g>`};
+ return `<svg class="bmap${big?' big':''}" viewBox="0 0 240 ${big?282:262}" aria-hidden="true">${fig('F',0)}${fig('B',120)}</svg>`}
 const MZ={pec:['pec'],dos:['dos'],epa:['epa'],bra:['bic','tri'],jam:['quad','fess'],abs:['abs'],car:['quad','mol']};
 function zonesOf(id){const z=window.FIG&&window.FIG.has(id)?window.FIG.zones(id):[];return z.length?z:(EX[id]?MZ[EX[id][1]]||[]:[])}
-function bodyMap(z,big){const lv=k=>{const i=z.indexOf(k);return i<0?'':i?' z2':' z1'},M=(d,k,mir)=>`<path class="bm${lv(k)}" d="${d}"${mir?' transform="translate(100 0) scale(-1 1)"':''}/>`;
- const fig=(v,x)=>`<g transform="translate(${x} 0)"><g class="bmb">${BMB.join('')}${BMH.join('')}<g transform="translate(100 0) scale(-1 1)">${BMH.join('')}</g></g>${BMM[v].map(([k,m,d])=>M(d,k,0)+(m?M(d,k,1):'')).join('')}${big?`<text x="50" y="194" class="bmt">${v==='F'?'Devant':'Derrière'}</text>`:''}</g>`;
- return `<svg class="bmap${big?' big':''}" viewBox="0 0 200 ${big?200:184}" aria-hidden="true">${fig('F',0)}${fig('B',100)}</svg>`}
 function musTxt(z){const F=window.FIG;if(!F||!z.length)return '';return `<b>${esc(F.zl[z[0]]||'')}</b>${z.length>1?' · '+z.slice(1).map(k=>esc(F.zl[k]||'')).join(', '):''}`}
 function card(it,i,G){const e=EX[it.e],k=e[3],p=presc(it,G),m=MUS[e[1]],L=lastOf(it.e),DL=dlOn(),sg=DL?null:sugg(it,p),hasKg=k==='w'||k==='a',fin=it.r==='f',D=cur(),last=i===D.items.length-1,prevSS=i>0&&D.items[i-1].ss,note=S.p.notes[it.e],wu=warmTxt(it,p,sg,L);
  const lab=k==='t'?'Sec.':(k==='c'||fin)?'Min':'Reps';
@@ -1361,10 +1392,10 @@ function openHow(id){const e=EX[id];if(!e)return;const F=window.FIG,m=MUS[e[1]],
  openSheet(`<div class="shd"><h2>${esc(e[0])}</h2><button class="ib" data-a="close" aria-label="Fermer">✕</button></div>
 <div class="howfig" style="--zc:${m[1]}">${F&&F.has(id)?`<svg data-ex="${id}" data-anim="2" role="img" aria-label="Animation du mouvement : ${esc(e[0])}"></svg>`:''}</div>
 <div class="howctl"><button class="lnk" data-a="slow" aria-pressed="false">Ralenti</button><span class="mut small">${esc(e[2])}</span></div>
-${z.length?`<div class="howmus">${bodyMap(z,1)}<div><h3>Muscles travaillés</h3><p><i class="lg z1"></i>Principal<br><b>${esc(F.zl[z[0]])}</b></p>${z.length>1?`<p><i class="lg z2"></i>Secondaire${z.length>2?'s':''}<br><b>${z.slice(1).map(k=>esc(F.zl[k])).join(', ')}</b></p>`:''}</div></div>`:''}
+${z.length?`<div class="howmus"><h3>Muscles travaillés</h3>${bodyMap(z,1)}<div class="howleg"><p><i class="lg z1"></i>Principal : <b>${esc(F.zl[z[0]])}</b></p>${z.length>1?`<p><i class="lg z2"></i>Secondaire${z.length>2?'s':''} : <b>${z.slice(1).map(k=>esc(F.zl[k])).join(', ')}</b></p>`:''}</div></div>`:''}
 <ol class="steps">${['Position','Mouvement','À éviter'].map((t,i)=>h[i]?`<li><b>${t}</b>${esc(h[i])}</li>`:'').join('')}</ol>
 <p class="tip"><b>Conseil :</b> ${esc(e[4])}</p><button class="nt" data-a="note" data-e="${id}">${S.p.notes[id]?`<b>Ta note :</b> ${esc(S.p.notes[id])}`:'+ Note de réglage pour cette machine'}</button>`);fx($('#sheetin'))}
-function openSheet(h){$('#sheetin').innerHTML=h;$('#sheet').hidden=false;document.body.style.overflow='hidden';const b=$('#sheetin button');if(b)b.focus({preventScroll:true})}
+function openSheet(h){$('#sheetin').innerHTML=h;$('#sheet').hidden=false;$('#sheetin').scrollTop=0;$('#sheet').scrollTop=0;document.body.style.overflow='hidden';const b=$('#sheetin button');if(b)b.focus({preventScroll:true})}
 function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow=''}
 let tT=0;function toast(msg,undo){const t=$('#toast');t.textContent='';const sp=document.createElement('span');sp.textContent=msg;t.append(sp);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='Annuler';b.addEventListener('click',()=>{t.hidden=true;undo()});t.append(b)}
