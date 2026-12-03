@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#191b20",
-  "theme_color": "#191b20",
+  "background_color": "#0d0e12",
+  "theme_color": "#0d0e12",
   "description": "Carnet de muscu : séances, programme, sèche, cardio, trophées et progrès.",
   "icons": [
     {
@@ -23,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

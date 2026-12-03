@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="FONTE pour iPhone : carnet de muscu pour la salle. Séances, programme, sèche, cardio, trophées et progrès.">
-<meta name="theme-color" content="#191b20">
+<meta name="theme-color" content="#0b0c10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FONTE">
@@ -39,7 +39,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .top .wrap{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:20px}
 .bar1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;font:700 21px/1 'Barlow Condensed',sans-serif}
-.brand svg{width:22px;height:22px}
+.brand svg{width:40px;height:19px;flex:none}
 .brand{letter-spacing:.08em;font-size:22px}
 .gear{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
 .gear svg{width:22px;height:22px}
@@ -630,12 +630,28 @@ details.srow[open] summary::after{content:'−'}
 :root[data-sty=neon] .rest{background:rgba(22,19,52,.94);color:#f2f1ff;box-shadow:0 -1px 0 rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 :root[data-sty=neon] .rest button{background:rgba(255,255,255,.08)}
 :root[data-sty=nuit] .rest.go,:root[data-sty=neon] .rest.go{background:var(--red);color:#fff}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(70% 45% at 50% 45%,#2a1813,#0d0e12 72%);animation:splOut .4s ease 1.35s forwards;cursor:pointer}
+#splash.off{animation:splOut .2s ease forwards}
+.spl{display:flex;flex-direction:column;align-items:center;margin-top:-6vh}
+.splm{width:min(48vw,210px);height:auto;overflow:visible}
+.spl-l{animation:splL .5s cubic-bezier(.2,1.5,.4,1) .05s both}
+.spl-r{animation:splR .5s cubic-bezier(.2,1.5,.4,1) .05s both}
+.spl-p{stroke-dasharray:100;stroke-dashoffset:100;animation:splP .6s cubic-bezier(.5,0,.3,1) .35s forwards;filter:drop-shadow(0 0 6px rgba(255,90,40,.6))}
+.splw{margin-top:-14px;padding-left:.3em;font:800 32px/1 Inter,system-ui,sans-serif;letter-spacing:.3em;color:#f4f5f7;opacity:0;animation:splW .55s ease .7s forwards}
+.spls{margin-top:10px;font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8f95a3;opacity:0;animation:splW .55s ease .85s forwards}
+@keyframes splL{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes splR{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes splP{to{stroke-dashoffset:0}}
+@keyframes splW{from{opacity:0;letter-spacing:.7em}to{opacity:1;letter-spacing:.3em}}
+@keyframes splOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}#splash{animation:splOut .3s ease .5s forwards}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spl"><svg class="splm" viewBox="0 0 100 100"><defs><linearGradient id="pfs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1f"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs><g class="spl-l"><rect x="12" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="21" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/></g><g class="spl-r"><rect x="80" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="74" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/></g><path class="spl-p" pathLength="100" d="M26 50h12l5-12 7 26 6-20 4 6h14" fill="none" stroke="url(#pfs)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="splw">FONTE</b><small class="spls">Carnet de muscu</small></div></div>
 <header class="top"><div class="wrap">
   <div class="bar1">
-    <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e0362c"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-opacity=".35"/><circle cx="12" cy="12" r="2.2" fill="#191b20"/></svg>FONTE</span>
+    <span class="brand"><svg viewBox="10 31 80 38" aria-hidden="true"><defs><linearGradient id="pfh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1f"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs><rect x="12" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="21" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/><rect x="80" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="74" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/><path d="M26 50h12l5-12 7 26 6-20 4 6h14" fill="none" stroke="url(#pfh)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>FONTE</span>
     <div class="hbtns"><button class="gear" data-a="tab" data-t="coach" aria-label="Coach" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></button>
     <button class="gear" data-a="tab" data-t="set" aria-label="Paramètres" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </div>
@@ -1819,6 +1835,7 @@ document.addEventListener('submit',e=>{const id=e.target.id;
   if(k==null||k<=0||k>5000){toast('Indique les calories, par exemple 450');$('#af-k').focus();return}eat({n:n||'Ajout',k:Math.round(k),p:Math.max(0,Math.round(pr))})}});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='coq'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();coachAsk(e.target.value);return}if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 document.addEventListener('click',()=>{wakeSync()});
+{const sp=document.getElementById('splash');if(sp){const kill=()=>{if(sp.parentNode)sp.remove()};sp.addEventListener('click',()=>{sp.classList.add('off');setTimeout(kill,250)});sp.addEventListener('animationend',e=>{if(e.target===sp)kill()});setTimeout(kill,2200)}}
 setInterval(tickRest,250);
 setInterval(()=>{const e=$('#el');if(e)e.textContent=elapsed()},15000);
 

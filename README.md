@@ -1,3 +1,5 @@
+<p align="center"><img src="icons/icon-192.png" width="110" alt="Logo FONTE"></p>
+
 # FONTE
 
 Carnet de muscu pour la salle, en français : séances, programme, sèche, cardio, trophées et progrès.
