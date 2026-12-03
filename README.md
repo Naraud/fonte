@@ -35,7 +35,8 @@ Dans les deux cas, l'appli s'ouvre en plein écran et marche même sans réseau 
 - Calendrier, historique, records, courbes par exercice, mensurations, photos de progression
 - 23 trophées à débloquer
 - **Défi entre potes** (Progrès › Défi) : chacun envoie son score de la semaine par message (WhatsApp, SMS…) et les autres le collent dans l'appli. Marche entre iPhone et Android, sans compte ni serveur
-- Thème clair ou sombre, 5 couleurs, écran toujours allumé pendant la séance
+- 4 styles au choix dans Paramètres › Affichage : **Nuit** (par défaut), **Néon**, **Clair premium** et **Classique** (thème clair ou sombre, 5 couleurs)
+- Écran toujours allumé pendant la séance
 
 ## Tes données
 
