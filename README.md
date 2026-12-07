@@ -28,6 +28,7 @@ Dans les deux cas, l'appli s'ouvre en plein écran et marche même sans réseau 
 
 ## Ce qu'il y a dedans
 
+- **Au démarrage** : 3 questions la première fois (objectif, séances par semaine, niveau) pour créer ton programme, puis un menu à chaque ouverture pour choisir ta séance ou ce que tu veux faire
 - **Stats** : un rang par muscle (Fer, Bronze, Argent, Or, Platine, Diamant, Champion), la carte du corps colorée par rang et l'évolution de chaque muscle
 - Schéma du corps (devant et derrière) avec les muscles travaillés par chaque exercice
 - Séance du jour avec animations de chaque exercice, chrono de repos, échauffement, supersets, calcul des disques et notes de réglage des machines
