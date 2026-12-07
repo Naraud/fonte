@@ -1083,7 +1083,7 @@ function warmTxt(it,p,sg,L){if(!S.p.set.wu||it.r!=='m'||K(it.e)!=='w')return '';
 /* carte d’installation (versions GitHub) : comment mettre FONTE sur l’écran d’accueil */
 let BIP=null;
 if(SA&&PF){addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(tab==='seance'||tab==='home')rView()});addEventListener('appinstalled',()=>{BIP=null;if(tab==='seance'||tab==='home')rView()})}
-function installCard(){if(!SA||!PF)return '';let inst=false,hid=false;try{inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}if(inst)return '';
+function installCard(){if(!SA||!PF||NAT)return '';let inst=false,hid=false;try{inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}if(inst)return '';
  try{hid=localStorage.getItem('fonte-inst-'+PF)==='0'}catch(e){}if(hid)return '';
  const ua=navigator.userAgent,isA=/Android/i.test(ua),isI=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   other=PF==='ios'&&isA?['un Android','android/','Android']:PF==='android'&&isI?['un iPhone','../','iPhone']:null;
@@ -1305,6 +1305,7 @@ function troHTML(){const x=troStats(),T=S.p.tro,n=TRO.filter(t=>T[t[0]]).length;
 let WL=null,WV=null,WP=false;
 const wakeWant=()=>!!(S.p&&S.p.set.wake&&S.d&&S.d.start&&!document.hidden);
 async function wakeSync(){
+ if(NAT){nat({t:'wake',on:!!wakeWant()});return}
  if(!wakeWant()){try{if(WL)WL.release()}catch(e){}WL=null;if(WV&&!WV.paused){try{WV.pause()}catch(e){}}return}
  if(WP||WL||(WV&&!WV.paused))return;WP=true;
  try{if(navigator.wakeLock&&navigator.wakeLock.request){try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null});if(!wakeWant()){WL.release();WL=null}return}catch(e){WL=null}}
@@ -1442,7 +1443,7 @@ ${sw('wu','Séries d’échauffement calculées','Pour les gros exercices, à pa
 ${sw('auto','Lancement automatique','Démarre quand tu valides une série')}
 ${sw('snd','Son','Bip à la fin du repos')}
 ${sw('vib','Vibration','Si ton téléphone le permet')}
-${SA?(!NOTOK()?`<div class="srow"><div><b>Notification de repos</b><small>${PF==='ios'?'Installe FONTE sur ton écran d’accueil (iOS 16.4 ou plus) pour l’activer.':'Installe FONTE sur ton écran d’accueil pour l’activer.'}</small></div></div>`:sw('ntf','Notification de repos',Notification.permission==='denied'?(PF==='ios'?'Bloquée : autorise FONTE dans Réglages › Notifications.':'Bloquée : autorise-la dans les réglages du téléphone.'):PF==='ios'?'À chaque repos : l’heure de reprise et ta prochaine série, visibles même écran verrouillé':'Écran verrouillé : temps restant en direct, puis alerte à la fin').replace('aria-checked="true"',`aria-checked="${!!(st.ntf&&Notification.permission==='granted')}"`)):''}
+${NAT?'<div class="srow"><div><b>Minuteur sur l’écran verrouillé</b><small>Pendant le repos, le compte à rebours s’affiche sur l’écran verrouillé et une alerte sonne à la fin. Autorise les notifications et les activités en direct de FONTE dans Réglages si rien ne s’affiche.</small></div></div>':SA?(!NOTOK()?`<div class="srow"><div><b>Notification de repos</b><small>${PF==='ios'?'Installe FONTE sur ton écran d’accueil (iOS 16.4 ou plus) pour l’activer.':'Installe FONTE sur ton écran d’accueil pour l’activer.'}</small></div></div>`:sw('ntf','Notification de repos',Notification.permission==='denied'?(PF==='ios'?'Bloquée : autorise FONTE dans Réglages › Notifications.':'Bloquée : autorise-la dans les réglages du téléphone.'):PF==='ios'?'À chaque repos : l’heure de reprise et ta prochaine série, visibles même écran verrouillé':'Écran verrouillé : temps restant en direct, puis alerte à la fin').replace('aria-checked="true"',`aria-checked="${!!(st.ntf&&Notification.permission==='granted')}"`)):''}
 <div class="srow"><div><b>Tester le signal</b><small>Monte le son de ton téléphone.</small></div><button class="lnk" data-a="stest">Tester</button></div></div></section>
 <section class="sgrp" id="g-aff"><h2>Affichage</h2><div class="sbox">
 <div class="srow col"><b>Style</b><div class="stys" role="group" aria-label="Style">${Object.entries(STY).map(([k,y])=>`<button data-a="ssty" data-v="${k}" aria-pressed="${st.sty===k}"><span class="styp" aria-hidden="true" style="--s0:${y[4][0]};--s1:${y[4][1]};--s2:${y[4][2]};--s3:${y[4][3]}"><i></i><i></i><i></i></span><b>${y[0]}</b><small>${y[1]}</small></button>`).join('')}</div></div>
@@ -1831,7 +1832,11 @@ function audio(){try{if(!actx){const A=window.AudioContext||window.webkitAudioCo
 function beep(force){const st=S.p.set;try{if(actx&&(force||st.snd)){const t=actx.currentTime;[0,.28,.56].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+.22)})}}catch(e){}
  try{if(force||st.vib)navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 /* notification de repos (versions installées) : envoyée au service worker quand l’appli passe en arrière-plan ou que l’écran se verrouille */
-const NOTOK=()=>SA&&'Notification' in window&&'serviceWorker' in navigator;
+/* appli iPhone native (App Store / TestFlight) : minuteur sur l’écran verrouillé et alerte de fin gérés par l’appli */
+const NAT=(()=>{try{return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.fonte)}catch(e){return false}})();
+function nat(m){if(!NAT)return;try{window.webkit.messageHandlers.fonte.postMessage(m)}catch(e){}}
+function natRest(){if(NAT&&RT&&!RT.fired&&RT.end>Date.now()+500)nat({t:'rest',end:RT.end,tot:RT.tot,next:restNext()})}
+const NOTOK=()=>SA&&!NAT&&'Notification' in window&&'serviceWorker' in navigator;
 function restNext(){const D=S.d;if(!D)return '';for(const it of D.items)for(let j=0;j<it.sets.length;j++){const x=it.sets[j];if(x.done)continue;const k=K(it.e);let t=EX[it.e][0]+', série '+(j+1)+'/'+it.sets.length;
  const pv=it.sets.slice(0,j).reverse().find(y=>y.done),kg=x.kg!==''&&x.kg!=null?+x.kg:pv&&pv.kg!==''?+pv.kg:null,pr=presc(it,D.goal),rp=x.reps!==''&&x.reps!=null?x.reps:pr.lo===pr.hi?pr.lo:pr.lo+'-'+pr.hi;
  if(k==='w'&&kg)t+=' · '+fmt(kg)+' kg × '+rp;else if(k==='a'&&kg!=null)t+=' · aide '+fmt(kg)+' kg × '+rp;else if(pr.u!=='min')t+=' · '+rp+(pr.u==='s'?' s':' reps');return t}return ''}
@@ -1849,10 +1854,10 @@ function ntfOn(b){const st=S.p.set;
  let fin=false;const done=ok=>{if(fin)return;fin=true;st.ntf=ok;saveP();rSet();if(ok){toast('Notification de repos activée');navigator.serviceWorker.ready.then(r=>r.showNotification('FONTE',{body:'C’est bon : tu verras ton temps de repos ici, même écran verrouillé.',tag:'fonte-rest',icon:(PF==='android'?'../':'')+'icons/icon-192.png'})).catch(()=>{})}else toast('Notifications refusées')};
  if(Notification.permission==='granted'){done(true);return}
  try{const r=Notification.requestPermission(x=>done(x==='granted'));if(r&&r.then)r.then(x=>done(x==='granted')).catch(()=>done(false))}catch(e){done(false)}}
-function startRest(sec){RT={end:Date.now()+sec*1000,tot:sec*1000,fired:false};$('#rest').classList.remove('go');$('#rest').hidden=false;document.body.classList.add('resting');tickRest();iosRest()}
-function stopRest(){if(RT&&!document.hidden)restNotif(false);RT=null;$('#rest').hidden=true;$('#rest').classList.remove('go');document.body.classList.remove('resting')}
+function startRest(sec){RT={end:Date.now()+sec*1000,tot:sec*1000,fired:false};$('#rest').classList.remove('go');$('#rest').hidden=false;document.body.classList.add('resting');tickRest();iosRest();natRest()}
+function stopRest(){if(RT&&!document.hidden)restNotif(false);if(RT)nat({t:'stop'});RT=null;$('#rest').hidden=true;$('#rest').classList.remove('go');document.body.classList.remove('resting')}
 function tickRest(){if(!RT)return;const left=RT.end-Date.now();
- if(left<=0){if(!RT.fired){RT.fired=true;beep();$('#rest').classList.add('go');$('#rl').textContent='C’est reparti !'}$('#rt').textContent='0:00';$('#rbar').style.width='0%';if(left<-5000)stopRest();return}
+ if(left<=0){if(!RT.fired){RT.fired=true;beep();nat({t:'haptic'});$('#rest').classList.add('go');$('#rl').textContent='C’est reparti !'}$('#rt').textContent='0:00';$('#rbar').style.width='0%';if(left<-5000)stopRest();return}
  const s=Math.ceil(left/1000);$('#rt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#rl').textContent='Repos';$('#rbar').style.width=Math.min(100,left/RT.tot*100)+'%'}
 
 /* évènements */
@@ -1964,8 +1969,8 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'quit':quit();break;
  case 'hdel':hdel(b.dataset.id);break;
  case 'close':closeSheet();break;
- case 'rm15':if(RT){RT.end-=15000;tickRest();iosRest()}break;
- case 'rp15':if(RT){if(RT.fired){RT.end=Date.now();RT.fired=false;$('#rest').classList.remove('go')}RT.end+=15000;RT.tot=Math.max(RT.tot,RT.end-Date.now());tickRest();iosRest()}break;
+ case 'rm15':if(RT){RT.end-=15000;tickRest();iosRest();natRest()}break;
+ case 'rp15':if(RT){if(RT.fired){RT.end=Date.now();RT.fired=false;$('#rest').classList.remove('go')}RT.end+=15000;RT.tot=Math.max(RT.tot,RT.end-Date.now());tickRest();iosRest();natRest()}break;
  case 'rskip':stopRest();break}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='coq'){CO.draft=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return}if(t.id==='s-name'){S.p.set.name=t.value.trim().slice(0,30);saveLater();return}
  if(t.id==='fq'){FQ=t.value;$('#foods').innerHTML=foodGrid();document.querySelectorAll('.cats button').forEach(x=>x.setAttribute('aria-pressed',String(!FQ&&x.dataset.v===FC)));return}

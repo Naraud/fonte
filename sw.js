@@ -2,7 +2,7 @@
    Page : réseau d’abord (3 s max), sinon la copie gardée. Fichiers : copie gardée, mise à jour en arrière-plan.
    Polices Google : copie gardée si elle existe, jamais bloquantes. */
 const P = 'fonte-v';
-const C = P + '23';
+const C = P + '24';
 const CORE = ["./", "./index.html", "./anim.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-32.png"];
 
 self.addEventListener('install', e => {
