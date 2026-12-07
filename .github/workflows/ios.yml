@@ -1,4 +1,4 @@
-# Appli iPhone FONTE : compilée sur un Mac de GitHub (pas besoin de Mac chez soi).
+# Appli iPhone FONTE : compilée sur un Mac de GitHub avec Xcode 26 (exigé par l’App Store depuis avril 2026).
 # 1. À chaque changement de app-ios/ : compilation de contrôle pour le simulateur, sans signature.
 # 2. Si les secrets App Store Connect existent : archive signée et envoi sur TestFlight.
 #    Secrets à créer dans Settings › Secrets and variables › Actions :
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
