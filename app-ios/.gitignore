@@ -1,0 +1,5 @@
+FONTE.xcodeproj/
+build/
+private_keys/
+App/Info.plist
+Widget/Info.plist

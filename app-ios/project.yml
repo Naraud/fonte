@@ -1,0 +1,71 @@
+# Projet de l’appli iPhone FONTE, généré par XcodeGen (voir .github/workflows/ios.yml).
+name: FONTE
+options:
+  bundleIdPrefix: com.naraud
+  deploymentTarget:
+    iOS: "16.2"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  FONTE:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: FONTE
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        UILaunchScreen:
+          UIColorName: LaunchBg
+          UIImageName: LaunchLogo
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSCameraUsageDescription: FONTE utilise l’appareil photo pour tes photos de progression.
+        NSPhotoLibraryUsageDescription: FONTE ouvre ta photothèque pour ajouter des photos de progression.
+        WKAppBoundDomains:
+          - naraud.github.io
+          - fonts.googleapis.com
+          - fonts.gstatic.com
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.naraud.fonte
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: FonteWidget
+    scheme:
+      configVariants: []
+  FonteWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: FONTE
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.naraud.fonte.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: true
