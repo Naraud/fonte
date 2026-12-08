@@ -104,6 +104,21 @@ textarea{display:block;width:100%;margin-top:10px;border:1.5px solid var(--line)
 .instw{padding:8px 10px;border-radius:10px;background:var(--bg)}
 .inst a{color:var(--blue);font-weight:600}
 .warm{background:var(--pan);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15px}
+.wch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.wch h2{margin:0;font-size:18px}
+.wl{list-style:none;margin:0;padding:0}
+.wst{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wl li:first-child .wst{border-top:0}
+.wtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wtx small{color:var(--mut);font-size:13px;line-height:1.35}
+.wst[aria-checked=true] .wtx b{text-decoration:line-through;opacity:.7}
+.wbx{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;margin-top:1px}
+.wbx.on{background:var(--blue);border-color:var(--blue)}
+.wst:focus-visible,.wsum:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:8px}
+.wcard .lnk{margin-top:4px}
+.wdone{padding:4px 14px}
+.wsum{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wsum .mut{margin-left:auto;font-size:14px}
 .ex{border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
 .exh{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:2px 12px;align-items:center}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
@@ -928,7 +943,7 @@ function normS(s){if(!s||typeof s!=='object'||!s.id||isNaN(Date.parse(s.date)))r
  if(!items.length)return null;const o={id:String(s.id),di:+s.di||0,n:String(s.n||'Séance').slice(0,60),date:String(s.date),start:+s.start||0,dur:+s.dur||0,items,vol:volOf(items),pr:Array.isArray(s.pr)?s.pr.filter(e=>EX[e]):[]};if(s.lo)o.lo=1;return o}
 function normD(d){if(!d||typeof d!=='object'||!Array.isArray(d.items))return null;
  const items=d.items.filter(i=>i&&EX[i.e]&&Array.isArray(i.sets)).map(i=>({e:i.e,r:String(i.r||'a'),m:+i.m||undefined,ss:!!i.ss,sets:i.sets.map(x=>({kg:x.kg===''||x.kg==null?'':(num(x.kg)??''),reps:x.reps===''||x.reps==null?'':(num(x.reps)??''),done:!!x.done}))}));
- if(!items.length)return null;return {id:String(d.id||('s'+Date.now().toString(36))),di:+d.di||0,n:String(d.n||'Séance').slice(0,60),goal:GOALS[d.goal]?d.goal:S.p.goal,start:+d.start||0,items}}
+ if(!items.length)return null;return {id:String(d.id||('s'+Date.now().toString(36))),di:+d.di||0,n:String(d.n||'Séance').slice(0,60),goal:GOALS[d.goal]?d.goal:S.p.goal,start:+d.start||0,items,wu:Array.isArray(d.wu)?d.wu.filter(x=>typeof x==='string').slice(0,8):[]}}
 function mkDraft(di){const P=S.p,d=P.prog[di]||P.prog[0],G=GOALS[P.goal];const items=d.it.map(i=>({e:i.e,r:i.r,ss:!!i.ss})),FN=finOf(P);if(FN)items.push({e:FN[0],r:'f',m:FN[1]});
  return {id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),di:P.prog[di]?di:0,n:d.n,goal:P.goal,start:0,items:items.map(it=>({...it,sets:Array.from({length:presc(it,P.goal).n},()=>({kg:'',reps:'',done:false}))}))}}
 function acBuild(ms,n){const P=S.p,deb=P.lvl==='deb',ord=Object.keys(AC).filter(m=>ms.includes(m));if(!ord.length)return [];
@@ -1092,7 +1107,24 @@ ${other?`<p class="instw">Tu as ${other[0]} : ouvre plutôt <a href="${other[1]}
 <p><b>Installe FONTE sur ton écran d’accueil</b> : elle s’ouvre en plein écran, comme une vraie appli, et marche même sans réseau à la salle.</p>
 ${PF==='ios'?`<ol><li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche les <b>3 traits</b> à gauche de l’adresse (ou le bouton Partager), puis <b>Partager</b>.</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre ensuite FONTE depuis l’icône.</li></ol>`
 :`${BIP?'<button class="btn p" data-a="instgo">Installer l’appli</button><p class="mut">Ou bien, à la main :</p>':''}<ol><li>Ouvre cette page dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).</li></ol>`}</section>`}
-function rSeance(){const D=cur();$('#v-seance').innerHTML=`${installCard()}${dlOn()?`<div class="coc"><b>Semaine légère jusqu’au ${longD(S.p.dl.until)}</b><p>Une série de moins et des charges autour de 60 % (déjà proposées dans les cases). Garde une technique parfaite.</p><button class="lnk" data-a="dloff">Arrêter</button></div>`:''}${S.p.set.warm?`<p class="warm"><b>Échauffement :</b> 5 min de vélo ou de rameur, puis 1 ou 2 séries légères sur le premier exercice. Touche l’animation d’un exercice pour voir comment le faire.</p>`:''}${D.items.map((it,i)=>card(it,i,D.goal)).join('')}<button class="lnk wide" data-a="addex">+ Ajouter un exercice</button>${cardioCard()}`;fx($('#v-seance'))}
+function rSeance(){const D=cur();$('#v-seance').innerHTML=`${installCard()}${dlOn()?`<div class="coc"><b>Semaine légère jusqu’au ${longD(S.p.dl.until)}</b><p>Une série de moins et des charges autour de 60 % (déjà proposées dans les cases). Garde une technique parfaite.</p><button class="lnk" data-a="dloff">Arrêter</button></div>`:''}${warmCard(D)}${D.items.map((it,i)=>card(it,i,D.goal)).join('')}<button class="lnk wide" data-a="addex">+ Ajouter un exercice</button>${cardioCard()}`;fx($('#v-seance'))}
+/* échauffement à cocher : cardio, mobilité selon les muscles du jour, séries légères sur le premier gros exercice */
+function warmSteps(D){const its=D.items.filter(it=>it.r!=='f'),g=new Set(its.map(it=>EX[it.e][1])),st=[['car','5 min de cardio léger','Vélo, rameur ou tapis, jusqu’à avoir un peu chaud']];
+ if(['pec','epa','bra','dos'].some(x=>g.has(x)))st.push(['epa','Mobilité des épaules','10 grands cercles de bras dans chaque sens, puis 10 rotations avec un élastique ou un bâton']);
+ if(g.has('dos'))st.push(['dos','Activation du dos','15 tirages très légers à la poulie ou 15 face pulls']);
+ else if(g.has('pec'))st.push(['pec','Activation des pecs','10 pompes lentes, sur les genoux si besoin']);
+ if(g.has('jam'))st.push(['jam','Mobilité des hanches','10 squats au poids du corps et 10 fentes par jambe']);
+ if(!st.length||st.length===1&&g.has('abs'))st.push(['abs','Gainage','30 s de planche']);
+ const f=its.find(it=>it.r==='m'&&K(it.e)==='w')||its.find(it=>K(it.e)==='w'&&EX[it.e][1]!=='abs');
+ if(f)st.push(['lgt','Séries légères',`2 séries sur ${EX[f.e][0]} : une à 50 % de ta charge × 10, une à 70 % × 5${S.p.set.wu&&f.r==='m'?' (proposées sur sa carte)':''}`]);
+ return st}
+let WOPEN=false;
+function warmCard(D){if(!S.p.set.warm)return '';const st=warmSteps(D),ok=new Set(D.wu||[]),n=st.filter(x=>ok.has(x[0])).length,all=n===st.length;
+ if(all&&!WOPEN)return `<section class="warm wcard wdone" id="wcard"><button class="wsum" data-a="wopen" aria-expanded="false"><span class="wbx on" aria-hidden="true">✓</span><b>Échauffement fait</b><span class="mut">Revoir</span></button></section>`;
+ return `<section class="warm wcard" id="wcard" aria-labelledby="wch"><div class="wch"><h2 id="wch">Échauffement</h2><span class="mut">${n}/${st.length} · ≈ ${st.length*2+3} min</span></div>
+<ul class="wl">${st.map(([k,t,d])=>`<li><button class="wst" role="checkbox" aria-checked="${ok.has(k)}" data-a="wck" data-k="${k}"><span class="wbx${ok.has(k)?' on':''}" aria-hidden="true">${ok.has(k)?'✓':''}</span><span class="wtx"><b>${t}</b><small>${esc(d)}</small></span></button></li>`).join('')}</ul>
+${all?`<button class="lnk" data-a="wclose">Replier</button>`:`<button class="lnk" data-a="wall">Tout cocher</button>`}</section>`}
+function rWarm(){const el=$('#wcard');if(el)el.outerHTML=warmCard(cur())}
 const fx=el=>{if(window.FIG&&el)window.FIG.scan(el)};
 const thumb=(id,anim)=>`<svg data-ex="${id}" data-anim="${anim}" aria-hidden="true"></svg>`;
 function rCard(i){const a=document.querySelector(`#v-seance .ex[data-i="${i}"]`),D=cur();if(!a||!D.items[i])return rSeance();a.outerHTML=card(D.items[i],i,D.goal);fx(document.querySelector(`#v-seance .ex[data-i="${i}"]`))}
@@ -1436,7 +1468,7 @@ function rSet(){const P=S.p,st=P.set,c=P.cut,kg=curKg();
 <div class="srow col"><b>Organisation de la semaine</b>${seg('days',P.days,[['perso','Mon split, lun → jeu'],...[2,3,4,5,6].map(n=>[n,n+' séances'])],'Organisation de la semaine')}<small>${SPN[P.days]}</small></div>
 <div class="srow col"><b>Matériel</b>${seg('lvl',P.lvl,[['deb','Plutôt machines'],['inter','Poids libres et Smith']],'Matériel')}<small>Changer l’organisation ou le matériel recrée le programme. Tu peux annuler juste après.</small></div>
 <div class="srow col"><b>Temps de repos</b>${seg('srest',st.rest,[[-30,'30 s de moins'],[0,'Normal'],[30,'30 s de plus']],'Temps de repos')}<small>Sur les gros exercices : ${rtxt(Math.max(30,big+st.rest))} entre deux séries.</small></div>
-${sw('warm','Rappel d’échauffement','Affiché en haut de la séance')}
+${sw('warm','Case d’échauffement','En haut de la séance : cardio, mobilité et séries légères à cocher')}
 ${sw('wu','Séries d’échauffement calculées','Pour les gros exercices, à partir de ta charge de travail')}
 <div class="srow col"><b>Poids de la barre</b>${seg('sbar',st.bar,[[0,'Non comptée'],[10,'10 kg'],[15,'15 kg'],[20,'20 kg']],'Poids de la barre')}<small>Utilisé par le calcul des disques (Smith, barre EZ).</small></div></div></section>
 <section class="sgrp" id="g-chrono"><h2>Chrono de repos</h2><div class="sbox">
@@ -1965,6 +1997,12 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'reset':rebuild({});break;
  case 'day':pickDay(d);break;
  case 'start':audio();promote();touch();rHero();break;
+ case 'wck':case 'wall':{const fresh=promote(),D=S.d,st=warmSteps(D).map(x=>x[0]);D.wu=(D.wu||[]).filter(x=>st.includes(x));
+  if(a==='wall')D.wu=st.slice();else{const k=b.dataset.k,j=D.wu.indexOf(k);if(j<0)D.wu.push(k);else D.wu.splice(j,1)}
+  const all=st.every(x=>D.wu.includes(x));if(all){WOPEN=false;if(a==='wck')toast('Échauffement fait, c’est parti ! 💪')}touch();rWarm();if(fresh){audio();rHero();wakeSync()}
+  if(a==='wck'&&!all){const nb=$(`#wcard [data-k="${b.dataset.k}"]`);if(nb)nb.focus({preventScroll:true})}else{const w=$('#wcard button');if(w)w.focus({preventScroll:true})}break}
+ case 'wopen':WOPEN=true;rWarm();{const w=$('#wcard .wst');if(w)w.focus({preventScroll:true})}break;
+ case 'wclose':WOPEN=false;rWarm();{const w=$('#wcard button');if(w)w.focus({preventScroll:true})}break;
  case 'finish':finish();break;
  case 'quit':quit();break;
  case 'hdel':hdel(b.dataset.id);break;

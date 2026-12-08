@@ -31,6 +31,7 @@ Dans les deux cas, l'appli s'ouvre en plein écran et marche même sans réseau 
 - **Au démarrage** : 3 questions la première fois (objectif, séances par semaine, niveau) pour créer ton programme, puis un menu à chaque ouverture pour choisir ta séance ou ce que tu veux faire
 - **Séance à la carte** : choisis les muscles du jour (pecs, dos, jambes, épaules, biceps, triceps, abdos) et la durée, l’appli compose la séance avec tes exercices
 - **Notification de repos** (à activer dans Paramètres › Chrono de repos) : sur l’écran verrouillé, l’heure de reprise et ta prochaine série ; sur Android, le temps restant en direct puis une alerte à la fin
+- **Échauffement à cocher** en haut de la séance : cardio léger, mobilité adaptée aux muscles du jour et séries légères sur le premier gros exercice
 - **Stats** : un rang par muscle (Fer, Bronze, Argent, Or, Platine, Diamant, Champion), la carte du corps colorée par rang et l'évolution de chaque muscle
 - Schéma du corps (devant et derrière) avec les muscles travaillés par chaque exercice
 - Séance du jour avec animations de chaque exercice, chrono de repos, échauffement, supersets, calcul des disques et notes de réglage des machines
