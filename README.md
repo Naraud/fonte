@@ -32,6 +32,7 @@ Dans les deux cas, l'appli s'ouvre en plein écran et marche même sans réseau 
 - **Séance à la carte** : choisis les muscles du jour (pecs, dos, jambes, épaules, biceps, triceps, abdos) et la durée, l’appli compose la séance avec tes exercices ; elle peut remplacer la séance d’un jour (ou en ajouter une) et reste alors sur l’accueil
 - **Notification de repos** (à activer dans Paramètres › Chrono de repos) : sur l’écran verrouillé, l’heure de reprise et ta prochaine série ; sur Android, le temps restant en direct puis une alerte à la fin
 - **Séries d’échauffement** : bouton « + Échauffement » au début de l’exercice de ton choix, charges proposées (50 % puis 70 % de ta charge de travail), gardées pour les séances suivantes et non comptées dans tes stats
+- **Séries dégressives** : bouton « + Dégressive » sur l’exercice de ton choix, jusqu’à 3 dégressives enchaînées sans repos après ta dernière série (charges proposées à 80, 65 puis 50 %), gardées pour les séances suivantes et notées dans l’historique
 - **Bras droit / bras gauche** : sur les exercices avec une haltère par main (curls, élévations latérales, rowing un bras, développés haltères), tu notes les reps de chaque bras ; bouton « Droit / gauche » pour l’activer sur n’importe quel exercice
 - **Stats** : un rang par muscle (Fer, Bronze, Argent, Or, Platine, Diamant, Champion), la carte du corps colorée par rang et l'évolution de chaque muscle
 - Schéma du corps (devant et derrière) avec les muscles travaillés par chaque exercice
