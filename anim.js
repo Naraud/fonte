@@ -200,7 +200,15 @@ elliptique:{v:'S',z:['quad','fess'],per:1.3,fn:p=>{const w=p*2*Math.PI,pd=a=>[12
 stepper:{v:'S',z:['fess','quad'],per:1.4,fn:p=>{const s=.5-.5*Math.cos(2*Math.PI*p),lo=[120,145],hi=[150,125],pt=k=>[lp(lo[0],hi[0],k),lp(lo[1],hi[1],k)-10*Math.sin(Math.PI*k)];
  return {hip:[118,76],t:10,foot:pt(s),foot2:pt(1-s),fta:95,fta2:95,hand:[142,94]}},
  back:()=>[Pa('M104 168V150H134V130H164V110H194V168Z','qb'),L(196,110,186,40,'q',5),L(186,60,140,96,'q',4)]}
-};DEF.arm_curl={...DEF.curl_pupitre,back:J=>[...DEF.curl_pupitre.back(J),L(J.e[0],J.e[1],J.w[0]+4,J.w[1]+6,'qs',4)],front:J=>[L(J.w[0]-1.5,J.w[1]-8,J.w[0]+1.5,J.w[1]+8,'qs',6),Cp(J.w,2.6,'qh')]};
+};/* arm curl machine (comme le pictogramme de la machine) : assis bien droit, haut des bras posé sur le coussin incliné,
+   le bras de levier tourne autour du coude, poignée horizontale vue de bout */
+DEF.arm_curl={v:'S',z:['bic'],A:{hip:[92,121],t:6,foot:[128,164],ua:56,fa:74},B:{fa:174},
+ back:J=>{const d=[J.e[0]-J.s[0],J.e[1]-J.s[1]],l=Math.hypot(d[0],d[1])||1,u=[d[0]/l,d[1]/l],n=[-u[1],u[0]],
+   p1=ad(ad(J.s,n,10),u,2),p2=ad(ad(J.e,n,10),u,10),
+   f=[J.w[0]-J.e[0],J.w[1]-J.e[1]],fl=Math.hypot(f[0],f[1])||1,fu=[f[0]/fl,f[1]/fl],n2=[-fu[1],fu[0]],l1=ad(J.e,n2,7),l2=ad(ad(J.w,n2,7),fu,3);
+  return [L(J.h[0]-2,J.h[1]+10,J.h[0]-2,FL,'q',4),L(J.h[0]-16,FL,J.h[0]+14,FL,'q',4),Rc(J.h[0]-18,J.h[1]+4,34,8,'qp',4),
+   Lp(p1,p2,'qpl',12),Lp(l1,l2,'qs',5),Lp(l2,J.w,'qs',4),Cp(l1,6,'qd'),Cp(l1,2.2,'qh')]},
+ front:J=>bar(J.w,5)};
 
 
 /* ---------- textes des fiches ---------- */
@@ -254,7 +262,7 @@ velo:['Selle à hauteur de hanche : la jambe est presque tendue en bas du coup d
 rameur:['Pieds sanglés, poignée en main, bras tendus.','Pousse avec les jambes, bascule le buste en arrière, puis tire la poignée vers le bas des côtes. Reviens dans l’ordre inverse.','Tirer avec les bras avant d’avoir poussé avec les jambes.'],
 elliptique:['Pieds à plat sur les pédales, mains sur les poignées mobiles.','Pousse et tire en rythme avec les bras et les jambes, buste droit.','Se pencher en avant sur la console.'],
 stepper:['Pieds entiers sur les marches, mains légèrement posées sur les rampes.','Monte à un rythme régulier, buste droit.','S’appuyer de tout son poids sur les rampes.']
-};HOW.arm_curl=['Assieds-toi et règle le siège pour que tes coudes soient alignés avec l’axe de rotation de la machine, bras posés sur le pupitre.','Attrape les poignées paumes vers le haut, monte en pliant les coudes et serre 1 s en haut, puis redescends en 3 s.','Laisser la charge retomber, ou décoller les coudes du pupitre.'];
+};HOW.arm_curl=['Règle la hauteur du siège pour que l’arrière du haut de tes bras repose bien à plat sur le coussin, coudes alignés avec l’axe de rotation (le rond du bras de levier).','Attrape les poignées paumes vers le haut, monte en pliant les coudes et serre 1 s en haut, puis redescends en 3 s.','Laisser la charge retomber, ou décoller les coudes du pupitre.'];
 
 
 /* ---------- rendu ---------- */
