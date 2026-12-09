@@ -613,9 +613,10 @@ button.brand:focus-visible{outline:3px solid var(--red);outline-offset:4px;borde
 .semw li:first-child{border-top:0}
 .semw label{font-weight:700;font-size:16px}
 .semw li:not(.on) label{color:var(--mut);font-weight:600}
-.semw select{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238f95a3' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:0 36px 0 12px}
+.semw select,.acsel{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238f95a3' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:0 36px 0 12px}
 .semw li:not(.on) select{color:var(--mut);font-weight:500}
-.semw select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.acsel{margin-top:10px}
+.semw select:focus-visible,.acsel:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .semm{grid-column:1/-1;margin-top:2px}
 .semb{margin:12px 0 4px}
 .obsum small{display:block;line-height:1.4;margin-top:2px}
@@ -991,8 +992,16 @@ function acHTML(){const {m,n}=ACS,D=acDraft(m,n),ok=D.items.length>0;
 <h3 class="ach" id="acmh">Muscles</h3><div class="acm" role="group" aria-labelledby="acmh">${Object.keys(AC).map(k=>`<button data-a="acm" data-m="${k}" aria-pressed="${m.includes(k)}"><i style="background:${MUS[AC[k][1]][1]}"></i>${AC[k][0]}</button>`).join('')}</div>
 <h3 class="ach" id="acnh">Durée</h3><div class="seg" role="group" aria-labelledby="acnh">${ACN.map(([v,l])=>`<button data-a="acn" data-v="${v}" aria-pressed="${v===n}">${l}</button>`).join('')}</div>
 ${ok?`<ol class="acl" aria-label="Exercices proposés">${D.items.map(i=>`<li><i style="background:${MUS[EX[i.e][1]][1]}"></i><span>${esc(EX[i.e][0])}</span><small>${ptxt(presc(i,D.goal))}</small></li>`).join('')}</ol><p class="acp">${D.items.length} exercices · ≈ ${est(D.items,D.goal)} min</p>`:'<p class="acp acz">Touche au moins un muscle.</p>'}
-<button class="btn p acgo" data-a="acgo"${ok?'':' disabled'}>C’est parti</button>`}
-function acOpen(){ACS={m:[...S.p.ac.m],n:S.p.ac.n};openSheet(acHTML())}
+<h3 class="ach"><label for="ac-sv">Enregistrer pour</label></h3><select id="ac-sv" class="acsel">${[['no','Juste cette fois (pas enregistrée)'],...JOURS.map((j,wd)=>{const d=S.p.prog.find(x=>x.wd===wd);return [String(wd),j+(d?' : remplace '+d.n.replace(/^[^·]*·\s*/,''):' : nouvelle séance')]})].map(([v,l])=>`<option value="${v}"${v===ACS.sv?' selected':''}>${esc(l)}</option>`).join('')}</select>
+<p class="acp">${ACS.sv==='no'?'La séance n’apparaît pas sur l’accueil : elle sert juste aujourd’hui.':`Elle s’affiche sur l’accueil le ${JOURS[+ACS.sv].toLowerCase()} et reste dans ton programme.`}</p>
+<button class="btn p acgo" data-a="acgo"${ok?'':' disabled'}>${ACS.sv==='no'?'C’est parti':'Enregistrer et lancer'}</button>`}
+function acOpen(){ACS={m:[...S.p.ac.m],n:S.p.ac.n,sv:String(wdNow())};openSheet(acHTML())}
+/* séance à la carte gardée dans le programme : remplace la séance de ce jour, ou en ajoute une */
+function acSave(ms,n,wd){const old=clone(S.p),P=S.p,day={n:semName(wd,{k:'cust',m:ms}),wd,it:acBuild(ms,n).map(({e,r})=>({e,r}))};
+ let k=P.prog.findIndex(d=>d.wd===wd);if(k>=0)P.prog[k]=day;else{P.prog.push(day);P.prog.sort((a,b)=>(okWd(a.wd)?a.wd:9)-(okWd(b.wd)?b.wd:9));k=P.prog.indexOf(day)}
+ if(P.days==='mine'){const key=Object.keys(SEMC).find(c=>SEMC[c][1]&&SEMC[c][1].length===ms.length&&SEMC[c][1].every(m=>ms.includes(m)));P.sem.d[wd]=key?{k:key}:{k:'cust',m:Object.keys(AC).filter(m=>ms.includes(m))};P.sem=normSem(P.sem)}
+ else if(P.prog.every(d=>okWd(d.wd))){P.days='mine';P.sem=semFromProg(P.prog)}
+ return {k,old,day}}
 function acRe(f){$('#sheetin').innerHTML=acHTML();const b=$('#sheetin').querySelector(f);if(b)b.focus({preventScroll:true})}
 const wdNow=()=>(new Date().getDay()+6)%7;
 const hasWd=()=>S.p.prog.some(d=>okWd(d.wd));
@@ -1983,7 +1992,10 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'acm':{const k=b.dataset.m,j=ACS.m.indexOf(k);if(j<0)ACS.m.push(k);else ACS.m.splice(j,1);acRe(`[data-a="acm"][data-m="${k}"]`);break}
  case 'acn':ACS.n=+b.dataset.v;acRe(`[data-a="acn"][data-v="${ACS.n}"]`);break;
  case 'acgo':{if(!ACS||!acBuild(ACS.m,ACS.n).length)break;closeSheet();if(S.d&&S.d.items.some(x=>x.sets.some(y=>y.done))){toast('Termine ou abandonne d’abord la séance en cours');go('seance');break}
-  S.p.ac={m:[...ACS.m],n:ACS.n};saveP();stopRest();S.d=acDraft(ACS.m,ACS.n);saveD();sel=-1;PV=null;lastDone=0;if(tab==='seance')rSeanceAll();else go('seance');scrollTo(0,0);setTimeout(()=>scrollTo(0,0),150);break}
+  S.p.ac={m:[...ACS.m],n:ACS.n};stopRest();lastDone=0;
+  if(ACS.sv!=='no'){const wd=+ACS.sv,r=acSave(ACS.m,ACS.n,wd);saveP();S.d=null;saveD();PV=null;sel=r.k;rAll();
+   toast('Enregistrée pour le '+JOURS[wd].toLowerCase()+' : '+r.day.n.replace(/^[^·]*·\s*/,''),()=>{S.p=r.old;saveP();PV=null;if(!S.d)sel=nextDay();rAll()});go('seance');scrollTo(0,0);setTimeout(()=>scrollTo(0,0),150);break}
+  saveP();S.d=acDraft(ACS.m,ACS.n);saveD();sel=-1;PV=null;if(tab==='seance')rSeanceAll();else go('seance');scrollTo(0,0);setTimeout(()=>scrollTo(0,0),150);break}
  case 'hgo':{const d=+b.dataset.d;if(S.d&&S.d.di!==d&&S.d.items.some(x=>x.sets.some(y=>y.done))){toast('Termine ou abandonne d’abord la séance en cours');go('seance');break}if(!S.d||S.d.di!==d){if(S.d){S.d=null;saveD()}sel=d;PV=null;lastDone=0}go('seance');break}
  case 'obnext':{const nm=$('#ob-name');if(nm)OB.name=nm.value.trim().slice(0,30);if(OB.s==='sem'&&!semOk(OB.sem))break;obGo(1);break}
  case 'obback':obGo(-1);break;
@@ -2050,6 +2062,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='coq'){CO.draft
  const f=t.dataset&&t.dataset.f;if(!f)return;const row=t.closest('.row');if(!row)return;
  const fresh=promote(),it=S.d.items[+row.dataset.i];if(!it)return;const s=(row.dataset.w?(it.w||[]):it.sets)[+row.dataset.j];if(!s)return;const v=t.value.trim();s[f]=v===''?'':(num(v)??'');touch();if(fresh)rHero()});
 document.addEventListener('change',e=>{const id=e.target.id;
+ if(id==='ac-sv'&&ACS){ACS.sv=e.target.value;acRe('#ac-sv');return}
  if(e.target.dataset&&e.target.dataset.sm!=null&&SEME){const wd=+e.target.dataset.sm,k=e.target.value;SEME.d[wd]=k==='rest'||!SEMC[k]?null:k==='cust'?{k,m:[]}:{k};semRe('#sm-'+wd);return}
  if(id==='phin'){phAdd(e.target.files&&e.target.files[0]);return}
  if(id==='df-name'){S.p.set.name=e.target.value.trim().slice(0,30);saveP();return}
