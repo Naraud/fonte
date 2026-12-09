@@ -541,6 +541,12 @@ details.srow[open] summary::after{content:'−'}
 .vbars span{display:flex;align-items:flex-end;height:100%;background:var(--pan);border-radius:3px;overflow:hidden}
 .vbars i{display:block;width:100%;border-radius:3px;min-height:0}
 .rkex{list-style:none;margin:6px 0 0;padding:0}
+.mex{list-style:none;margin:8px 0 0;padding:0}
+.mex li{padding:12px 0;border-top:1px solid var(--line)}
+.mexh{display:flex;align-items:center;gap:10px}.mexh span{flex:1;min-width:0;font-weight:700}.mexh b{font-size:14px;color:var(--mut);font-weight:600}
+.mexs{margin:4px 0 0 36px;font-size:14px;color:var(--mut)}.mexs .up{color:#16a34a;font-weight:700}.mexs .dn{color:#e0362c;font-weight:700}
+.wch{display:block;width:100%;height:auto;margin-top:6px}
+.wch .tk{font:500 11px Barlow,sans-serif;fill:var(--mut)}.wch .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
 .rkex li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .rkex li span{flex:1;min-width:0}.rkex li b{font-size:14px;color:var(--mut)}
 .rkup{margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--pan)}
@@ -1319,6 +1325,19 @@ function rStats(){const D=statData(),M=D.M,el=$('#v-stats');
 <h2 class="sec">Par muscle</h2><p class="mut small">Touche un muscle pour voir son évolution.</p>
 <div class="rkl">${list.map(([k,o])=>`<button class="rkr" data-a="smus" data-m="${k}" aria-label="${SM[k][0]} : ${o.r?o.r.name+', '+pts(o.v)+' points':'non classé'}">${badge(o.r,40)}<span class="rkm"><b>${SM[k][0]}</b><small>${o.r?`<span style="color:${o.r.col}" class="rkn2">${o.r.name}</span> · ${pts(o.v)} pts${o.inact?' · inactif':''}`:'Non classé'}</small>${o.r&&o.r.nx?`<span class="rkbar sm"><i style="width:${(o.r.p*100).toFixed(0)}%;background:${o.r.col}"></i></span>`:''}</span><span class="rks">${o.r?spark(o,o.r.col):''}${trendTxt(o)}</span></button>`).join('')}</div>
 <p class="mut small" style="margin-top:14px">Rang calculé avec le 1RM estimé de tes 2 meilleurs exercices des 12 dernières semaines, comparé à ton poids de corps (${fmt(D.bw)} kg${D.hasBw?'':', valeur par défaut : enregistre ton poids dans Progrès'})${D.fem?', barèmes femme':''}. Les machines n’ont pas toutes la même dureté : c’est une estimation pour te situer et suivre ta progression.</p>`}
+/* charge utilisée par séance pour un exercice (la plus lourde ; aide la plus faible ; reps ou secondes au max) */
+function wSeries(e){const k=K(e),out=[];S.ss.slice().reverse().forEach(s=>{const it=s.items.find(i=>i.e===e);if(!it||!it.sets.length)return;
+ const v=k==='w'?Math.max(...it.sets.map(x=>+x.kg||0)):k==='a'?Math.min(...it.sets.map(x=>+x.kg||0)):Math.max(...it.sets.map(x=>+x.reps||0));
+ if(Number.isFinite(v)&&(k!=='w'||v>0))out.push({t:Date.parse(s.date),v})});return out}
+const wUnit=e=>({w:' kg',a:' kg',t:' s'}[K(e)]||' reps');
+function wChart(e,col){const P=wSeries(e).slice(-24);if(!P.length)return '';const u=wUnit(e),CW=320,CH=124,l=38,r=12,t=12,b=22,t0=P[0].t,t1=P[P.length-1].t,span=Math.max(1,t1-t0),vs=P.map(p=>p.v),vmin=Math.min(...vs),vmax=Math.max(...vs),pad=Math.max(K(e)==='w'||K(e)==='a'?2.5:1,(vmax-vmin)*.18),lo=Math.max(0,vmin-pad),hi=vmax+pad,
+ X=x=>P.length===1?(l+CW-r)/2:l+(x-t0)/span*(CW-l-r),Y=v=>t+(1-(v-lo)/(hi-lo))*(CH-t-b),d=x=>new Date(x).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),pp=P.map(p=>[X(p.t),Y(p.v)]),f1=x=>x.toFixed(1);
+ const line=pp.map((q,i)=>(i?'L':'M')+f1(q[0])+' '+f1(q[1])).join(''),area=P.length>1?line+`L${f1(pp[pp.length-1][0])} ${CH-b}L${f1(pp[0][0])} ${CH-b}Z`:'';
+ const gl=[...new Set([vmax,vmin])].map(v=>`<line x1="${l}" x2="${CW-r}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" class="gl"/><text x="${l-6}" y="${f1(Y(v)+4)}" text-anchor="end" class="tk">${fmt(v)}</text>`).join('');
+ return `<svg class="wch" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${esc(EX[e][0])} : ${fmt(vs[0])}${u} le ${d(t0)}, ${fmt(vs[vs.length-1])}${u} le ${d(t1)}">${gl}${area?`<path d="${area}" fill="${col}" opacity=".12"/>`:''}<path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pp.map((q,i)=>`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="3.6" fill="${col}" stroke="var(--pan)" stroke-width="1.5"><title>${d(P[i].t)} : ${fmt(P[i].v)}${u}</title></circle>`).join('')}<text x="${l}" y="${CH-6}" class="tk">${d(t0)}</text>${P.length>1?`<text x="${CW-r}" y="${CH-6}" text-anchor="end" class="tk">${d(t1)}</text>`:''}</svg>`}
+function wSum(e){const P=wSeries(e);if(!P.length)return '';const u=wUnit(e),a=P[0],z=P[P.length-1],d=x=>new Date(x).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),df=z.v-a.v,k=K(e);
+ let t=(k==='a'?'Aide actuelle : ':'Dernière : ')+fmt(z.v)+u;if(P.length<2)return t+' · une seule séance pour l’instant';
+ if(Math.abs(df)<1e-9)return t+' · stable depuis le '+d(a.t);const up=k==='a'?df<0:df>0;return t+` · <span class="${up?'up':'dn'}">${df>0?'+':'−'}${fmt(Math.abs(df))}${u}</span> depuis le ${d(a.t)}`}
 function openMus(k){const D=statData(),o=D.M[k];if(!o)return;const col=o.r?o.r.col:'var(--mut)',W=16;
  const ws=o.wk.map((v,i)=>({i,v})).filter(x=>x.v>0),now=monday(Date.now()).getTime(),lab=i=>new Date(now-(W-1-i)*6048e5).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
  let ch='';if(ws.length){const CW=340,CH=170,l=8,r=8,t=10,b=22,vmax=Math.max(...ws.map(x=>x.v)),vmin=Math.min(...ws.map(x=>x.v)),lo=Math.max(0,Math.min(vmin*.85,vmax-.15)),hi=vmax*1.08+.02,X=i=>l+i/(W-1)*(CW-l-r),Y=v=>t+(1-(v-lo)/(hi-lo))*(CH-t-b);
@@ -1331,7 +1350,7 @@ function openMus(k){const D=statData(),o=D.M[k];if(!o)return;const col=o.r?o.r.c
 ${o.r?`<p class="rkh">${rkHint(k,o,D.bw,D.fem)||'Tu es au rang le plus haut.'}</p>`:''}
 <h3 class="h3s">Évolution (meilleure série de chaque semaine)</h3>${ch||'<p class="mut">Pas de séance sur les 16 dernières semaines.</p>'}
 <h3 class="h3s">Séries par semaine</h3>${bars}
-${ex.length?`<h3 class="h3s">Tes exercices</h3><ul class="rkex">${ex.map(([e,v])=>{const r=rankOf(v);return `<li>${badge(r,26)}<span>${esc(EX[e][0])}</span><b>${pts(v)} pts</b></li>`}).join('')}</ul>`:''}`)}
+${ex.length?`<h3 class="h3s">Tes exercices</h3><p class="mut small">Charge la plus lourde de chaque séance, jour par jour.</p><ul class="mex">${ex.map(([e,v])=>{const r=rankOf(v);return `<li><div class="mexh">${badge(r,26)}<span>${esc(EX[e][0])}</span><b>${pts(v)} pts</b></div><p class="mexs">${wSum(e)}</p>${wChart(e,r?r.col:col)}</li>`}).join('')}</ul>`:''}`)}
 /* trophées */
 const TIER={b:'#c98a4b',a:'#9aa5b4',o:'#e0a91a'};
 const TI={dumb:'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',flame:'M12 3c.6 3.6 5 5.2 5 10a5 5 0 0 1-10 0c0-2.6 1.6-3.8 2-6 1.2 1 2 2.2 2.2 3.4C12.6 8.6 12.4 5.6 12 3z',trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4',stack:'M5 19h14M7 15h10M9 11h6M11 7h2',star:'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.8l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z',heart:'M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20zM4 12h4l2-3 2.5 5 2-3H20',scale:'M5 20h14l-1.6-11H6.6zM9 9a3 3 0 0 1 6 0M12 12v3',target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12h.01',sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4'};

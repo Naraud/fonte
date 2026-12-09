@@ -34,7 +34,7 @@ Dans les deux cas, l'appli s'ouvre en plein écran et marche même sans réseau 
 - **Séries d’échauffement** : bouton « + Échauffement » au début de l’exercice de ton choix, charges proposées (50 % puis 70 % de ta charge de travail), gardées pour les séances suivantes et non comptées dans tes stats
 - **Séries dégressives** : bouton « + Dégressive » sur l’exercice de ton choix, jusqu’à 3 dégressives enchaînées sans repos après ta dernière série (charges proposées à 80, 65 puis 50 %), gardées pour les séances suivantes et notées dans l’historique
 - **Bras droit / bras gauche** : sur les exercices avec une haltère par main (curls, élévations latérales, rowing un bras, développés haltères), tu notes les reps de chaque bras ; bouton « Droit / gauche » pour l’activer sur n’importe quel exercice
-- **Stats** : un rang par muscle (Fer, Bronze, Argent, Or, Platine, Diamant, Champion), la carte du corps colorée par rang et l'évolution de chaque muscle
+- **Stats** : un rang par muscle (Fer, Bronze, Argent, Or, Platine, Diamant, Champion), la carte du corps colorée par rang et l'évolution de chaque muscle En touchant un muscle : chaque exercice travaillé avec sa courbe de charge jour par jour et ta progression depuis le début.
 - Schéma du corps (devant et derrière) avec les muscles travaillés par chaque exercice
 - Séance du jour avec animations de chaque exercice, chrono de repos, échauffement, supersets, calcul des disques et notes de réglage des machines
 - Programme modifiable (split du lundi au jeudi ou 2 à 6 séances par semaine)
