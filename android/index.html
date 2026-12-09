@@ -608,6 +608,17 @@ button.brand:focus-visible{outline:3px solid var(--red);outline-offset:4px;borde
 .obo[aria-pressed=true]{border-color:var(--blue)}
 .obo:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .obo b{display:block;font-size:17px}.obo small{display:block;font-size:14px;color:var(--mut);margin-top:3px}
+.semw{list-style:none;margin:0 0 6px;padding:0}
+.semw li{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.semw li:first-child{border-top:0}
+.semw label{font-weight:700;font-size:16px}
+.semw li:not(.on) label{color:var(--mut);font-weight:600}
+.semw select{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238f95a3' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:0 36px 0 12px}
+.semw li:not(.on) select{color:var(--mut);font-weight:500}
+.semw select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.semm{grid-column:1/-1;margin-top:2px}
+.semb{margin:12px 0 4px}
+.obsum small{display:block;line-height:1.4;margin-top:2px}
 .obsum{list-style:none;margin:0;padding:0}.obsum li{padding:12px 0;border-top:1px solid var(--line)}.obsum b{display:block;font-size:16px}.obsum small{color:var(--mut)}
 .obf .btn{width:100%}
 /* styles au choix : Nuit (défaut), Néon, Clair premium ; « Classique » = design d’origine */
@@ -814,6 +825,25 @@ tri:['Triceps','bra',1.5,3,['tri_poulie','barre_front','tri_over_p','tri_over']]
 bic:['Biceps','bra',1.5,3,['curl_halt','curl_mart','curl_pupitre','curl_poulie']],
 abs:['Abdos','abs',1,2,['crunch_p','releve','gainage','crunch_m']]};
 const ACN=[[4,'Courte'],[6,'Normale'],[8,'Longue']];
+/* semaine sur mesure : chaque jour, repos ou une séance par groupes musculaires */
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const SEMC={pt:['Pecs + triceps',['pec','tri']],db:['Dos + biceps',['dos','bic']],de:['Dos + épaules',['dos','epa']],jam:['Jambes',['jam']],jb:['Jambes + biceps',['jam','bic']],ea:['Épaules + abdos',['epa','abs']],pd:['Pecs + dos',['pec','dos']],bras:['Bras',['bic','tri']],haut:['Haut du corps',['pec','dos','epa','bic','tri']],bas:['Bas du corps + abdos',['jam','abs']],fb:['Corps entier',['pec','dos','jam','epa','abs']],cust:['Je choisis les muscles…',null]};
+const SEM0=()=>({d:[{k:'pt'},{k:'db'},{k:'jam'},{k:'ea'},null,null,null],n:6});
+function normSem(x){if(!x||typeof x!=='object'||!Array.isArray(x.d))return SEM0();const o={d:Array(7).fill(null),n:ACN.some(a=>a[0]===+x.n)?+x.n:6};
+ x.d.slice(0,7).forEach((v,i)=>{if(!v||!SEMC[v.k])return;o.d[i]=v.k==='cust'?{k:'cust',m:(Array.isArray(v.m)?v.m:[]).filter((q,j,a)=>AC[q]&&a.indexOf(q)===j)}:{k:v.k}});return o}
+const semMs=v=>v?(v.k==='cust'?v.m||[]:SEMC[v.k][1]):[];
+function semName(wd,v){const L=Object.keys(AC).filter(m=>semMs(v).includes(m)).map(m=>AC[m][0].toLowerCase());
+ const t={haut:'haut du corps',bas:'bas du corps et abdos',fb:'corps entier'}[v.k]||(L.length>=5?'corps entier':L.length>1?L.slice(0,-1).join(', ')+' et '+L[L.length-1]:L[0]||'séance');return JOURS[wd]+' · '+t}
+function buildSem(sem,lvl,base,keep){const w=normSem(sem),B=base||[];return w.d.map((v,wd)=>{const ms=semMs(v);if(!v||!ms.length)return null;
+ /* jour inchangé (mêmes muscles, durée pas touchée) : on garde ses exercices tels quels */
+ const own=keep&&B.find(d=>d.wd===wd);if(own){const om=[...new Set(own.it.map(i=>acOf(i.e)).filter(m=>m&&AC[m]))];if(om.length===ms.length&&om.every(m=>ms.includes(m)))return {n:semName(wd,v),wd,it:own.it.map(i=>({...i}))}}
+ return {n:semName(wd,v),wd,it:acPick(ms,w.n,lvl,B.filter(d=>d.wd===wd).concat(B.filter(d=>d.wd!==wd))).map(({e,r})=>({e,r}))}}).filter(Boolean)}
+/* semaine déduite du programme actuel (pour la retoucher sans repartir de zéro) */
+function semFromProg(prog){const w={d:Array(7).fill(null),n:6};let tot=0,c=0;
+ (prog||[]).forEach(d=>{if(!okWd(d.wd)||w.d[d.wd])return;const ms=[...new Set(d.it.map(i=>acOf(i.e)).filter(m=>m&&AC[m]))];if(!ms.length)return;tot+=d.it.length;c++;
+  const key=Object.keys(SEMC).find(k=>SEMC[k][1]&&SEMC[k][1].length===ms.length&&SEMC[k][1].every(m=>ms.includes(m)));w.d[d.wd]=key?{k:key}:{k:'cust',m:Object.keys(AC).filter(m=>ms.includes(m))}});
+ if(!c)return SEM0();const avg=tot/c;w.n=avg<5?4:avg<7?6:8;return w}
+function semTxt(sem){const w=normSem(sem),L=w.d.map((v,wd)=>v&&semMs(v).length?semName(wd,v).replace(' · ',' ').toLowerCase():null).filter(Boolean);return L.length?L.join(', ')+', repos les autres jours.':'Aucune séance.'}
 const acOf=e=>{const g=EX[e][1];return g==='bra'?(/^curl/.test(e)?'bic':'tri'):g==='car'?null:g};
 const MUS={pec:['Pecs','#e0362c'],dos:['Dos','#2f5ff0'],epa:['Épaules','#f0b400'],bra:['Bras','#1fa35a'],jam:['Jambes','#8a5cf0'],abs:['Abdos','#9aa1ab'],car:['Cardio','#ee5d97']};
 const T={
@@ -896,15 +926,16 @@ const setTxt=(e,x)=>({w:fmt(x.kg)+' kg × '+x.reps,a:'aide '+fmt(x.kg)+' kg × '
 /* état */
 const S={p:null,ss:[],d:null,du:0};
 let tab='seance',sel=0,PV=null,pick=null,cx=null,lastDone=0,barRO=null,chartRO=null,RT=null,actx=null;
-function build(days,lvl){const used={};return SPLIT[days].map(k=>{const [n,its,wd]=T[k];used[k]=(used[k]||0)+1;
+function build(days,lvl,sem,base,keep){if(days==='mine')return buildSem(sem,lvl,base,keep);const used={};return SPLIT[days].map(k=>{const [n,its,wd]=T[k];used[k]=(used[k]||0)+1;
  const d={n:used[k]>1?n.replace(/( ·.*)?$/,m=>' 2'+m):n,it:its.map(([e,r])=>{const s=EASY[e];return {e:lvl==='deb'&&s&&!its.some(q=>q[0]===s)?s:e,r}})};if(wd!=null)d.wd=wd;return d})}
 const okWd=w=>Number.isInteger(w)&&w>=0&&w<7;
-function normP(p){if(!p||typeof p!=='object')p={};const o={v:2,goal:GOALS[p.goal]?p.goal:'masse',days:SPLIT[p.days]?(p.days==='perso'?'perso':+p.days):'perso',lvl:p.lvl==='deb'?'deb':'inter'};
+function normP(p){if(!p||typeof p!=='object')p={};const o={v:2,goal:GOALS[p.goal]?p.goal:'masse',days:p.days==='mine'?'mine':SPLIT[p.days]?(p.days==='perso'?'perso':+p.days):'perso',lvl:p.lvl==='deb'?'deb':'inter'};
  o.bw=(Array.isArray(p.bw)?p.bw:[]).filter(b=>b&&/^\d{4}-\d\d-\d\d$/.test(b.d)&&num(b.kg)).map(b=>({d:b.d,kg:num(b.kg)})).slice(-90);
  const pr=Array.isArray(p.prog)?p.prog.filter(d=>d&&Array.isArray(d.it)).map(d=>{const x={n:String(d.n||'Séance').slice(0,60),it:d.it.filter(i=>i&&EX[i.e]).map(i=>{const y={e:i.e,r:['m','a','c'].includes(i.r)?i.r:'a'};if(i.ss)y.ss=true;return y})};if(okWd(d.wd))x.wd=d.wd;return x}):[];
  /* ancien programme par défaut jamais modifié : on passe au split lundi → jeudi */
  if(p.v!==2&&o.days===3&&JSON.stringify(pr)===JSON.stringify(build(3,o.lvl))){o.days='perso';o.prog=build('perso',o.lvl)}
- else o.prog=pr.length?pr:build(o.days,o.lvl);
+ else{o.sem=normSem(p.sem);o.prog=pr.length?pr:build(o.days,o.lvl,o.sem)}
+ if(!o.sem)o.sem=normSem(p.sem);
  /* nouveautés ajoutées une seule fois au programme existant */
  o.mig=(Array.isArray(p.mig)?p.mig:[]).filter(x=>typeof x==='string').slice(0,40);
  if(!o.mig.includes('rowm')){o.mig.push('rowm');const d=o.prog.find(x=>x.wd===1);if(d&&!d.it.some(i=>i.e==='row_mach')&&d.it.some(i=>EX[i.e][1]==='dos')){let at=-1;d.it.forEach((i,j)=>{if(EX[i.e][1]==='dos')at=j});d.it.splice(at+1,0,{e:'row_mach',r:'a'});Object.defineProperty(o,'_new',{value:['row_mach',d.n],enumerable:false,configurable:true})}}
@@ -939,10 +970,11 @@ function mkDraft(di){const P=S.p,d=P.prog[di]||P.prog[0],G=GOALS[P.goal];const i
  return {id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),di:P.prog[di]?di:0,n:d.n,goal:P.goal,start:0,items:items.map(it=>({...it,sets:Array.from({length:presc(it,P.goal).n},()=>({kg:'',reps:'',done:false})),w:it.r==='f'?[]:wSets(it.e)}))}}
 /* séries d’échauffement choisies par exercice (bouton « + Échauffement » sur sa carte) */
 const wSets=e=>Array.from({length:(S.p.wex&&S.p.wex[e])||0},()=>({kg:'',reps:'',done:false}));
-function acBuild(ms,n){const P=S.p,deb=P.lvl==='deb',ord=Object.keys(AC).filter(m=>ms.includes(m));if(!ord.length)return [];
+function acBuild(ms,n){return acPick(ms,n,S.p.lvl,S.p.prog)}
+function acPick(ms,n,lvl,prog){const deb=lvl==='deb',ord=Object.keys(AC).filter(m=>ms.includes(m));if(!ord.length)return [];
  const one=ord.length===1,cand={};
  ord.forEach(m=>{const L=[],seen=new Set(),add=(e,r)=>{if(!EX[e]||seen.has(e)||acOf(e)!==m)return;seen.add(e);L.push({e,r})};
-  P.prog.forEach(d=>d.it.forEach(i=>add(i.e,i.r)));AC[m][4].forEach(e=>add(deb&&EASY[e]?EASY[e]:e,null));cand[m]=L});
+  (prog||[]).forEach(d=>d.it.forEach(i=>add(i.e,i.r)));AC[m][4].forEach(e=>add(deb&&EASY[e]?EASY[e]:e,null));cand[m]=L});
  const cap=m=>Math.min(cand[m].length,one?99:AC[m][3]+(ord.length===2?1:0)),N=Math.min(Math.max(n,ord.length),ord.reduce((a,m)=>a+cap(m),0)),sw=ord.reduce((a,m)=>a+AC[m][2],0),q=m=>N*AC[m][2]/sw,a={};
  ord.forEach(m=>a[m]=Math.min(cap(m),Math.max(1,Math.floor(q(m)))));const sum=()=>ord.reduce((t,m)=>t+a[m],0);
  while(sum()<N){const m=ord.filter(m=>a[m]<cap(m)).sort((x,y)=>(q(y)-a[y])-(q(x)-a[x]))[0];if(!m)break;a[m]++}
@@ -1108,7 +1140,8 @@ const fx=el=>{if(window.FIG&&el)window.FIG.scan(el)};
 const thumb=(id,anim)=>`<svg data-ex="${id}" data-anim="${anim}" aria-hidden="true"></svg>`;
 function rCard(i){const a=document.querySelector(`#v-seance .ex[data-i="${i}"]`),D=cur();if(!a||!D.items[i])return rSeance();a.outerHTML=card(D.items[i],i,D.goal);fx(document.querySelector(`#v-seance .ex[data-i="${i}"]`))}
 function rProg(){const P=S.p,G=GOALS[P.goal],FN=finOf(P);
- $('#v-prog').innerHTML=`<section class="card sum"><div><b>${G.n}</b><small>${P.days==='perso'?'Ton split du lundi au jeudi':P.days+' séances par semaine'}, ${P.lvl==='deb'?'plutôt machines':'poids libres et Smith'}${P.set.rest?', repos '+(P.set.rest>0?'+':'−')+'30 s':''}</small></div><button class="lnk" data-a="tab" data-t="set" data-g="g-train">Modifier</button></section>
+ $('#v-prog').innerHTML=`<section class="card sum"><div><b>${G.n}</b><small>${P.days==='perso'?'Ton split du lundi au jeudi':P.days==='mine'?'Ta semaine sur mesure':P.days+' séances par semaine'}, ${P.lvl==='deb'?'plutôt machines':'poids libres et Smith'}${P.set.rest?', repos '+(P.set.rest>0?'+':'−')+'30 s':''}</small></div><button class="lnk" data-a="tab" data-t="set" data-g="g-train">Modifier</button></section>
+<button class="hday hac semb" data-a="smopen"><span class="hico">${hic('plus')}</span><span class="hdt"><b>Composer ma semaine</b><small>Choisis tes jours et les muscles : lundi pecs + triceps, mardi dos + biceps…</small></span><span class="hgo" aria-hidden="true">›</span></button>
 ${P.prog.map((d,di)=>{const its=d.it.concat(FN?[{e:FN[0],r:'f',m:FN[1]}]:[]);return `<section class="day"><div class="dh"><h2>${esc(d.n)}</h2><span class="mut nw">≈ ${est(its,P.goal)} min</span></div><ul class="pl">${d.it.map((it,k)=>{const e=EX[it.e];return `<li><button class="thm sm" data-a="how" data-e="${it.e}" style="--zc:${MUS[e[1]][1]}" aria-label="Voir comment faire : ${esc(e[0])}">${thumb(it.e,0)}</button><span class="pn"><b>${esc(e[0])}</b><small>${esc(ptxt(presc(it,P.goal)))}${it.ss&&k<d.it.length-1?', en superset avec le suivant':''}</small></span><button class="ib" data-a="pswap" data-d="${di}" data-k="${k}" aria-label="Remplacer ${esc(e[0])}">⇄</button><button class="ib" data-a="prm" data-d="${di}" data-k="${k}" aria-label="Retirer ${esc(e[0])}">✕</button></li>`}).join('')}${FN?`<li class="fin"><button class="thm sm" data-a="how" data-e="${FN[0]}" style="--zc:${MUS.car[1]}" aria-label="Voir comment faire : ${EX[FN[0]][0]}">${thumb(FN[0],0)}</button><span class="pn"><b>${EX[FN[0]][0]}</b><small>${FN[1]} min en fin de séance</small></span></li>`:''}</ul><button class="lnk" data-a="padd" data-d="${di}">+ Ajouter un exercice</button></section>`}).join('')}
 <div class="foot"><button class="lnk" data-a="reset">Recréer le programme d’origine</button></div>`;fx($('#v-prog'))}
 function exHist(){const m={};S.ss.forEach(s=>s.items.forEach(it=>{m[it.e]=(m[it.e]||0)+1}));return Object.keys(m).sort((a,b)=>m[b]-m[a])}
@@ -1444,7 +1477,7 @@ function rSet(){const P=S.p,st=P.set,c=P.cut,kg=curKg();
 <div class="srow col"><label for="s-name"><b>Prénom</b><small>Pour te dire bonjour sur l’écran de séance.</small></label><input id="s-name" class="inp" style="margin-top:10px" maxlength="30" autocomplete="given-name" value="${esc(st.name)}" placeholder="Facultatif"></div></div></section>
 <section class="sgrp" id="g-train"><h2>Entraînement</h2><div class="sbox">
 <div class="srow col"><b>Objectif</b>${seg('goal',P.goal,Object.entries(GOALS).map(([k,g])=>[k,g.n]),'Objectif')}<small>${GOALS[P.goal].t}</small></div>
-<div class="srow col"><b>Organisation de la semaine</b>${seg('days',P.days,[['perso','Mon split, lun → jeu'],...[2,3,4,5,6].map(n=>[n,n+' séances'])],'Organisation de la semaine')}<small>${SPN[P.days]}</small></div>
+<div class="srow col"><b>Organisation de la semaine</b>${seg('days',P.days,[['mine','Sur mesure'],['perso','Mon split, lun → jeu'],...[2,3,4,5,6].map(n=>[n,n+' séances'])],'Organisation de la semaine')}<small>${P.days==='mine'?'Ta semaine : '+esc(semTxt(P.sem))+' <button class="lnk" data-a="smopen">Modifier ma semaine</button>':SPN[P.days]}</small></div>
 <div class="srow col"><b>Matériel</b>${seg('lvl',P.lvl,[['deb','Plutôt machines'],['inter','Poids libres et Smith']],'Matériel')}<small>Changer l’organisation ou le matériel recrée le programme. Tu peux annuler juste après.</small></div>
 <div class="srow col"><b>Temps de repos</b>${seg('srest',st.rest,[[-30,'30 s de moins'],[0,'Normal'],[30,'30 s de plus']],'Temps de repos')}<small>Sur les gros exercices : ${rtxt(Math.max(30,big+st.rest))} entre deux séries.</small></div>
 ${sw('warm','Rappel d’échauffement','Affiché en haut de la séance')}
@@ -1461,7 +1494,7 @@ ${NAT?'<div class="srow"><div><b>Minuteur sur l’écran verrouillé</b><small>P
 ${st.sty==='classique'?`<div class="srow col"><b>Thème</b>${seg('sth',st.th,[['auto','Automatique'],['light','Clair'],['dark','Sombre']],'Thème')}<small>Automatique suit le réglage de ton téléphone.</small></div>
 <div class="srow col"><b>Couleur principale</b><div class="accs" role="group" aria-label="Couleur principale">${Object.entries(ACC).map(([k,a])=>`<button data-a="sacc" data-v="${k}" aria-pressed="${st.acc===k}" style="--sw:${a[1]}"><i></i>${a[0]}</button>`).join('')}</div><small>Boutons, courbes et calendrier.</small></div>`:''}
 ${sw('home','Menu au démarrage','Choisir ce que tu veux faire à chaque ouverture de l’appli')}
-${SA?'<div class="srow"><div><b>Questionnaire de départ</b><small>Recrée ton programme selon ton objectif, tes jours et ton niveau.</small></div><button class="lnk" data-a="obagain">Refaire</button></div>':''}
+${SA?'<div class="srow"><div><b>Questionnaire de départ</b><small>Recrée ton programme selon ton objectif, ta semaine et ton niveau.</small></div><button class="lnk" data-a="obagain">Refaire</button></div>':''}
 ${sw('wake','Écran toujours allumé','Pendant une séance démarrée, pour ne pas déverrouiller entre les séries')}
 ${sw('anim','Vignettes animées','Coupe-les pour économiser la batterie')}</div></section>
 <section class="sgrp" id="g-seche"><h2>Sèche</h2><div class="sbox">
@@ -1566,23 +1599,33 @@ function rHome(){const el=$('#v-home'),P=S.p.prog,nx=nextDay(),wd=wdNow(),m0=mon
 <p class="mut small hnote">Ce menu s’ouvre à chaque démarrage. Touche le logo FONTE pour y revenir, ou coupe-le dans Paramètres › Affichage.</p>`;
  el.innerHTML=h}
 /* questionnaire au premier lancement (versions GitHub) */
-const OBD=[[2,'2 séances','Corps entier, 2 variantes'],[3,'3 séances','Corps entier, 3 variantes'],[4,'4 séances · haut / bas','Haut du corps et jambes en alternance'],['perso','4 séances · lundi → jeudi','Pecs-triceps, dos-épaules, jambes-biceps, pecs-triceps'],[5,'5 séances','Poussée, tirage, jambes, haut, bas'],[6,'6 séances','Poussée, tirage, jambes, deux fois']];
+const OBD=[['mine','Je compose ma semaine','Tu choisis tes jours et les muscles : lundi pecs + triceps, mardi dos + biceps…'],[2,'2 séances','Corps entier, 2 variantes'],[3,'3 séances','Corps entier, 3 variantes'],[4,'4 séances · haut / bas','Haut du corps et jambes en alternance'],['perso','4 séances · lundi → jeudi','Pecs-triceps, dos-épaules, jambes-biceps, pecs-triceps'],[5,'5 séances','Poussée, tirage, jambes, haut, bas'],[6,'6 séances','Poussée, tirage, jambes, deux fois']];
 const OBG={masse:'Plus de muscle, séries de 8 à 12',force:'Charges lourdes, séries de 4 à 6',seche:'Perdre du gras en gardant le muscle',forme:'Reprendre le sport en douceur'};
-let OB=null;
-function obOpen(){OB={st:0,name:S.p.set.name||'',goal:S.p.goal,days:S.p.days,lvl:S.p.lvl};let o=$('#ob');if(!o){o=document.createElement('div');o.id='ob';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Bienvenue sur FONTE');document.body.appendChild(o)}o.hidden=false;document.body.style.overflow='hidden';rOb()}
+let OB=null,SEME=null,SEMN0=6;
+function semHTML(w){return `<div id="sem"><ul class="semw">${JOURS.map((j,wd)=>{const v=w.d[wd],k=v?v.k:'rest';return `<li class="${v?'on':''}"><label for="sm-${wd}">${j}</label><select id="sm-${wd}" data-sm="${wd}">${[['rest','Repos'],...Object.entries(SEMC).map(([kk,[l]])=>[kk,l])].map(([kk,l])=>`<option value="${kk}"${kk===k?' selected':''}>${l}</option>`).join('')}</select>${v&&v.k==='cust'?`<div class="acm semm" role="group" aria-label="Muscles du ${j.toLowerCase()}">${Object.keys(AC).map(m=>`<button data-a="smm" data-wd="${wd}" data-m="${m}" aria-pressed="${v.m.includes(m)}"><i style="background:${MUS[AC[m][1]][1]}"></i>${AC[m][0]}</button>`).join('')}</div>`:''}</li>`}).join('')}</ul>
+<h3 class="ach" id="smnh">Durée des séances</h3><div class="seg" role="group" aria-labelledby="smnh">${ACN.map(([v,l])=>`<button data-a="smn" data-v="${v}" aria-pressed="${v===w.n}">${l}</button>`).join('')}</div>
+<p class="acp">${w.n} exercices par séance · ${pl(w.d.filter(v=>v&&semMs(v).length).length,'séance')} par semaine</p></div>`}
+function semOk(w){const bad=w.d.findIndex(v=>v&&v.k==='cust'&&!v.m.length);if(bad>=0){toast('Choisis les muscles du '+JOURS[bad].toLowerCase()+', ou mets Repos');const f=$('#sm-'+bad);if(f)f.focus();return false}
+ if(!w.d.some(v=>v&&semMs(v).length)){toast('Choisis au moins une séance dans la semaine');return false}return true}
+function semRe(f){const el=$('#sem');if(!el||!SEME)return;el.outerHTML=semHTML(SEME);const b=f&&document.querySelector(f);if(b)b.focus({preventScroll:true})}
+function semOpen(){SEME=S.p.days==='mine'?normSem(S.p.sem):semFromProg(S.p.prog);SEMN0=SEME.n;openSheet(`<div class="shd"><h2>Ma semaine</h2><button class="ib" data-a="close" aria-label="Fermer">✕</button></div><p class="acp">Choisis ce que tu fais chaque jour, par exemple lundi pecs + triceps, mardi dos + biceps. L’appli compose chaque séance avec tes exercices.</p>${semHTML(SEME)}<button class="btn p acgo" data-a="smgo">Créer ma semaine</button><p class="acp">Ça remplace ton programme actuel. Tu peux annuler juste après.</p>`)}
+const obSteps=()=>['hi','goal','days',...(OB&&OB.days==='mine'?['sem']:[]),'lvl','sum'];
+function obGo(d){const L=obSteps();OB.s=L[Math.max(0,Math.min(L.length-1,L.indexOf(OB.s)+d))];rOb()}
+function obOpen(){OB={s:'hi',name:S.p.set.name||'',goal:S.p.goal,days:S.p.days,lvl:S.p.lvl,sem:S.p.days==='mine'?normSem(S.p.sem):S.p.ob?semFromProg(S.p.prog):SEM0()};SEME=OB.sem;let o=$('#ob');if(!o){o=document.createElement('div');o.id='ob';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Bienvenue sur FONTE');document.body.appendChild(o)}o.hidden=false;document.body.style.overflow='hidden';rOb()}
 function obClose(){const o=$('#ob');if(o)o.remove();OB=null;document.body.style.overflow=''}
 function obOpt(a,v,cur,t,d){return `<button class="obo" data-a="${a}" data-v="${v}" aria-pressed="${String(v)===String(cur)}"><b>${t}</b><small>${d}</small></button>`}
-function rOb(){const o=$('#ob');if(!o||!OB)return;const N=5,st=OB.st;let b='';
- if(st===0)b=`<div class="obl"><svg viewBox="10 31 80 38" aria-hidden="true"><defs><linearGradient id="pfo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1f"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs><rect x="12" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="21" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/><rect x="80" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="74" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/><path d="M26 50h12l5-12 7 26 6-20 4 6h14" fill="none" stroke="url(#pfo)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<h2>Bienvenue sur FONTE</h2><p>Réponds à 3 questions et ton programme est prêt. Tu pourras tout changer ensuite.</p><label class="lbl" for="ob-name">Ton prénom</label><input id="ob-name" class="inp" autocomplete="given-name" maxlength="30" placeholder="ex. Léo" value="${esc(OB.name)}">`;
- else if(st===1)b=`<h2>Ton objectif ?</h2><div class="obos">${Object.keys(OBG).map(k=>obOpt('obgoal',k,OB.goal,GOALS[k].n,OBG[k])).join('')}</div>`;
- else if(st===2)b=`<h2>Combien de séances par semaine ?</h2><div class="obos">${OBD.map(([v,t,d])=>obOpt('obdays',v,OB.days,t,d)).join('')}</div>`;
- else if(st===3)b=`<h2>Ton niveau ?</h2><div class="obos">${obOpt('oblvl','deb',OB.lvl,'Débutant','Moins de 6 mois de muscu : plus de machines guidées')}${obOpt('oblvl','inter',OB.lvl,'Intermédiaire','Tu connais les mouvements de base')}</div>`;
- else{const pr=build(OB.days,OB.lvl);b=`<h2>Ton programme est prêt</h2><p>${GOALS[OB.goal].n}, ${pr.length} séances par semaine${OB.lvl==='deb'?', niveau débutant':''}.</p><ul class="obsum">${pr.map(d=>`<li><b>${esc(d.n)}</b><small>${d.it.length} exercices</small></li>`).join('')}</ul>${OB.goal==='seche'?'<p class="mut small">Pense aussi à remplir l’onglet Sèche pour avoir tes calories du jour.</p>':''}`}
- o.innerHTML=`<div class="obw"><div class="obh">${st?'<button class="ib" data-a="obback" aria-label="Retour">‹</button>':'<span></span>'}<span class="obdots" aria-label="Étape ${st+1} sur ${N}">${Array.from({length:N},(_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</span>${st<4?'<button class="lnk" data-a="obskip">Passer</button>':'<span></span>'}</div><div class="obb">${b}</div><div class="obf"><button class="btn w" data-a="${st<4?'obnext':'obgo'}">${st===0?'Commencer':st<4?'Continuer':'C’est parti'}</button></div></div>`;
+function rOb(){const o=$('#ob');if(!o||!OB)return;const L=obSteps(),N=L.length,st=L.indexOf(OB.s),last=OB.s==='sum';let b='';
+ if(OB.s==='hi')b=`<div class="obl"><svg viewBox="10 31 80 38" aria-hidden="true"><defs><linearGradient id="pfo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1f"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs><rect x="12" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="21" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/><rect x="80" y="34" width="8" height="32" rx="2.5" fill="#f2f3f5"/><rect x="74" y="39" width="5" height="22" rx="2" fill="#9aa1ad"/><path d="M26 50h12l5-12 7 26 6-20 4 6h14" fill="none" stroke="url(#pfo)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<h2>Bienvenue sur FONTE</h2><p>Réponds à quelques questions et ton programme est prêt. Tu pourras tout changer ensuite.</p><label class="lbl" for="ob-name">Ton prénom</label><input id="ob-name" class="inp" autocomplete="given-name" maxlength="30" placeholder="ex. Léo" value="${esc(OB.name)}">`;
+ else if(OB.s==='goal')b=`<h2>Ton objectif ?</h2><div class="obos">${Object.keys(OBG).map(k=>obOpt('obgoal',k,OB.goal,GOALS[k].n,OBG[k])).join('')}</div>`;
+ else if(OB.s==='days')b=`<h2>Comment tu veux t’entraîner ?</h2><div class="obos">${OBD.map(([v,t,d])=>obOpt('obdays',v,OB.days,t,d)).join('')}</div>`;
+ else if(OB.s==='sem')b=`<h2>Ta semaine</h2><p>Choisis ce que tu fais chaque jour. Laisse « Repos » pour les jours sans muscu.</p>${semHTML(OB.sem)}`;
+ else if(OB.s==='lvl')b=`<h2>Ton niveau ?</h2><div class="obos">${obOpt('oblvl','deb',OB.lvl,'Débutant','Moins de 6 mois de muscu : plus de machines guidées')}${obOpt('oblvl','inter',OB.lvl,'Intermédiaire','Tu connais les mouvements de base')}</div>`;
+ else{const pr=build(OB.days,OB.lvl,OB.sem);b=`<h2>Ton programme est prêt</h2><p>${GOALS[OB.goal].n}, ${pr.length} séances par semaine${OB.lvl==='deb'?', niveau débutant':''}.</p><ul class="obsum">${pr.map(d=>`<li><b>${esc(d.n)}</b><small>${d.it.map(i=>esc(EX[i.e][0])).join(' · ')}</small></li>`).join('')}</ul>${OB.goal==='seche'?'<p class="mut small">Pense aussi à remplir l’onglet Sèche pour avoir tes calories du jour.</p>':''}`}
+ o.innerHTML=`<div class="obw"><div class="obh">${st?'<button class="ib" data-a="obback" aria-label="Retour">‹</button>':'<span></span>'}<span class="obdots" aria-label="Étape ${st+1} sur ${N}">${Array.from({length:N},(_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</span>${!last?'<button class="lnk" data-a="obskip">Passer</button>':'<span></span>'}</div><div class="obb">${b}</div><div class="obf"><button class="btn w" data-a="${!last?'obnext':'obgo'}">${st===0?'Commencer':!last?'Continuer':'C’est parti'}</button></div></div>`;
  const f=o.querySelector('h2');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}}
 function obFinish(apply){if(!OB)return;const nm=$('#ob-name');if(nm)OB.name=nm.value.trim().slice(0,30);
- if(apply){S.p.goal=OB.goal;S.p.days=OB.days;S.p.lvl=OB.lvl;S.p.prog=build(OB.days,OB.lvl);PV=null;sel=nextDay();if(OB.name)S.p.set.name=OB.name}else if(OB.name)S.p.set.name=OB.name;
+ if(apply){S.p.goal=OB.goal;S.p.days=OB.days;S.p.lvl=OB.lvl;if(OB.days==='mine')S.p.sem=normSem(OB.sem);S.p.prog=build(OB.days,OB.lvl,S.p.sem);PV=null;sel=nextDay();if(OB.name)S.p.set.name=OB.name}else if(OB.name)S.p.set.name=OB.name;
  S.p.ob=true;saveP();obClose();rAll();if(apply)toast('Programme créé : choisis ta séance')}
 /* défi entre potes */
 /* défi par message : marche partout, sans serveur ni compte. Chacun envoie son score (WhatsApp, SMS…), les autres le collent ici */
@@ -1814,7 +1857,7 @@ ${prs.length?`<h3 class="sec">Records battus</h3><ul class="prs">${prs.map(p=>`<
 <p>Prochaine séance : <b>${esc(S.p.prog[sel].n)}</b></p>${S.p.friends.length?'<button class="btn" data-a="dfsend" style="margin-bottom:10px">Envoyer mon score aux potes</button>':''}<button class="btn p" data-a="close">Fermer</button>`)}
 function quit(){const old=S.d;S.d=null;PV=null;stopRest();saveD();lastDone=0;rSeanceAll();toast('Séance abandonnée',()=>{if(S.d)return;S.d=old;saveD();rSeanceAll()})}
 function pickDay(d){if(S.d){if(S.d.di===d)return;if(S.d.items.some(x=>x.sets.some(y=>y.done))){toast('Termine ou abandonne d’abord la séance en cours');return}S.d=null;saveD()}sel=d;PV=null;lastDone=0;rSeanceAll()}
-function rebuild(o){const old=clone(S.p);Object.assign(S.p,o);S.p.prog=build(S.p.days,S.p.lvl);saveP();PV=null;if(!S.d)sel=nextDay();rAll();toast('Programme mis à jour',()=>{S.p=old;saveP();PV=null;if(!S.d)sel=nextDay();rAll()})}
+function rebuild(o,keep){const old=clone(S.p);Object.assign(S.p,o);S.p.prog=build(S.p.days,S.p.lvl,S.p.sem,o.lvl&&o.lvl!==old.lvl?[]:old.prog,!!keep);saveP();PV=null;if(!S.d)sel=nextDay();rAll();toast('Programme mis à jour',()=>{S.p=old;saveP();PV=null;if(!S.d)sel=nextDay();rAll()})}
 function hdel(id){const i=S.ss.findIndex(s=>s.id===id);if(i<0)return;const [s]=S.ss.splice(i,1);delS(id);rAll();toast('Séance supprimée',()=>{S.ss.push(s);S.ss.sort(byDate);saveS(s);rAll()})}
 const newSets=(it,g)=>Array.from({length:presc(it,g).n},()=>({kg:'',reps:'',done:false}));
 function choose(id){const P=pick;closeSheet();if(!P||!EX[id])return;
@@ -1942,11 +1985,15 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'acgo':{if(!ACS||!acBuild(ACS.m,ACS.n).length)break;closeSheet();if(S.d&&S.d.items.some(x=>x.sets.some(y=>y.done))){toast('Termine ou abandonne d’abord la séance en cours');go('seance');break}
   S.p.ac={m:[...ACS.m],n:ACS.n};saveP();stopRest();S.d=acDraft(ACS.m,ACS.n);saveD();sel=-1;PV=null;lastDone=0;if(tab==='seance')rSeanceAll();else go('seance');scrollTo(0,0);setTimeout(()=>scrollTo(0,0),150);break}
  case 'hgo':{const d=+b.dataset.d;if(S.d&&S.d.di!==d&&S.d.items.some(x=>x.sets.some(y=>y.done))){toast('Termine ou abandonne d’abord la séance en cours');go('seance');break}if(!S.d||S.d.di!==d){if(S.d){S.d=null;saveD()}sel=d;PV=null;lastDone=0}go('seance');break}
- case 'obnext':{const nm=$('#ob-name');if(nm)OB.name=nm.value.trim().slice(0,30);OB.st=Math.min(4,OB.st+1);rOb();break}
- case 'obback':OB.st=Math.max(0,OB.st-1);rOb();break;
- case 'obgoal':OB.goal=b.dataset.v;OB.st=2;rOb();break;
- case 'obdays':OB.days=b.dataset.v==='perso'?'perso':+b.dataset.v;OB.st=3;rOb();break;
- case 'oblvl':OB.lvl=b.dataset.v;OB.st=4;rOb();break;
+ case 'obnext':{const nm=$('#ob-name');if(nm)OB.name=nm.value.trim().slice(0,30);if(OB.s==='sem'&&!semOk(OB.sem))break;obGo(1);break}
+ case 'obback':obGo(-1);break;
+ case 'obgoal':OB.goal=b.dataset.v;obGo(1);break;
+ case 'obdays':{const v=b.dataset.v;OB.days=v==='perso'||v==='mine'?v:+v;obGo(1);break}
+ case 'oblvl':OB.lvl=b.dataset.v;obGo(1);break;
+ case 'smm':{const wd=+b.dataset.wd,v=SEME&&SEME.d[wd];if(!v||v.k!=='cust')break;const m=b.dataset.m,j=v.m.indexOf(m);if(j<0)v.m.push(m);else v.m.splice(j,1);semRe(`[data-a="smm"][data-wd="${wd}"][data-m="${m}"]`);break}
+ case 'smn':if(SEME){SEME.n=+b.dataset.v;semRe(`[data-a="smn"][data-v="${SEME.n}"]`)}break;
+ case 'smopen':semOpen();break;
+ case 'smgo':if(!SEME||!semOk(SEME))break;closeSheet();rebuild({days:'mine',sem:normSem(SEME)},SEME.n===SEMN0);go('prog');break;
  case 'obgo':obFinish(true);break;
  case 'obskip':obFinish(false);break;
  case 'obagain':obOpen();break;
@@ -1984,7 +2031,7 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();ret
  case 'pk':choose(b.dataset.e);break;
  case 'prm':{const old=clone(S.p.prog);S.p.prog[d].it.splice(k,1);saveP();PV=null;rProg();toast('Exercice retiré du programme',()=>{S.p.prog=old;saveP();PV=null;rProg()});break}
  case 'goal':S.p.goal=b.dataset.v;saveP();PV=null;rHero();rView();break;
- case 'days':rebuild({days:b.dataset.v==='perso'?'perso':+b.dataset.v});break;
+ case 'days':{const v=b.dataset.v;if(v==='mine'){semOpen();break}rebuild({days:v==='perso'?'perso':+v});break}
  case 'lvl':rebuild({lvl:b.dataset.v});break;
  case 'reset':rebuild({});break;
  case 'day':pickDay(d);break;
@@ -2003,6 +2050,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='coq'){CO.draft
  const f=t.dataset&&t.dataset.f;if(!f)return;const row=t.closest('.row');if(!row)return;
  const fresh=promote(),it=S.d.items[+row.dataset.i];if(!it)return;const s=(row.dataset.w?(it.w||[]):it.sets)[+row.dataset.j];if(!s)return;const v=t.value.trim();s[f]=v===''?'':(num(v)??'');touch();if(fresh)rHero()});
 document.addEventListener('change',e=>{const id=e.target.id;
+ if(e.target.dataset&&e.target.dataset.sm!=null&&SEME){const wd=+e.target.dataset.sm,k=e.target.value;SEME.d[wd]=k==='rest'||!SEMC[k]?null:k==='cust'?{k,m:[]}:{k};semRe('#sm-'+wd);return}
  if(id==='phin'){phAdd(e.target.files&&e.target.files[0]);return}
  if(id==='df-name'){S.p.set.name=e.target.value.trim().slice(0,30);saveP();return}
  if(id==='bkin'){bkRead(e.target.files&&e.target.files[0]);e.target.value='';return}
