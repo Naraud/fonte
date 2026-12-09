@@ -200,7 +200,8 @@ elliptique:{v:'S',z:['quad','fess'],per:1.3,fn:p=>{const w=p*2*Math.PI,pd=a=>[12
 stepper:{v:'S',z:['fess','quad'],per:1.4,fn:p=>{const s=.5-.5*Math.cos(2*Math.PI*p),lo=[120,145],hi=[150,125],pt=k=>[lp(lo[0],hi[0],k),lp(lo[1],hi[1],k)-10*Math.sin(Math.PI*k)];
  return {hip:[118,76],t:10,foot:pt(s),foot2:pt(1-s),fta:95,fta2:95,hand:[142,94]}},
  back:()=>[Pa('M104 168V150H134V130H164V110H194V168Z','qb'),L(196,110,186,40,'q',5),L(186,60,140,96,'q',4)]}
-};
+};DEF.arm_curl={...DEF.curl_pupitre,back:J=>[...DEF.curl_pupitre.back(J),L(J.e[0],J.e[1],J.w[0]+4,J.w[1]+6,'qs',4)],front:J=>[L(J.w[0]-1.5,J.w[1]-8,J.w[0]+1.5,J.w[1]+8,'qs',6),Cp(J.w,2.6,'qh')]};
+
 
 /* ---------- textes des fiches ---------- */
 const ZL={pec:'Pectoraux',tri:'Triceps',epa:'Épaules',epaA:'Arrière d’épaule',dos:'Dos',bic:'Biceps',lomb:'Lombaires',abs:'Abdos',quad:'Quadriceps',isch:'Ischio-jambiers',fess:'Fessiers',mol:'Mollets',abd:'Moyen fessier'};
@@ -253,7 +254,8 @@ velo:['Selle à hauteur de hanche : la jambe est presque tendue en bas du coup d
 rameur:['Pieds sanglés, poignée en main, bras tendus.','Pousse avec les jambes, bascule le buste en arrière, puis tire la poignée vers le bas des côtes. Reviens dans l’ordre inverse.','Tirer avec les bras avant d’avoir poussé avec les jambes.'],
 elliptique:['Pieds à plat sur les pédales, mains sur les poignées mobiles.','Pousse et tire en rythme avec les bras et les jambes, buste droit.','Se pencher en avant sur la console.'],
 stepper:['Pieds entiers sur les marches, mains légèrement posées sur les rampes.','Monte à un rythme régulier, buste droit.','S’appuyer de tout son poids sur les rampes.']
-};
+};HOW.arm_curl=['Assieds-toi et règle le siège pour que tes coudes soient alignés avec l’axe de rotation de la machine, bras posés sur le pupitre.','Attrape les poignées paumes vers le haut, monte en pliant les coudes et serre 1 s en haut, puis redescends en 3 s.','Laisser la charge retomber, ou décoller les coudes du pupitre.'];
+
 
 /* ---------- rendu ---------- */
 const NS='http://www.w3.org/2000/svg';
